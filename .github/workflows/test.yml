@@ -1,0 +1,41 @@
+name: tests
+on: [push]
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  suites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: The committed build matches the source
+        run: python3 assemble.py && git diff --exit-code --stat
+      - name: Suites
+        run: |
+          failed=0
+          for t in test_v*.js; do
+            echo "::group::$t"
+            node "$t" 2>&1 | tee "/tmp/$t.log" || true
+            echo "::endgroup::"
+            n=$(grep -c '^ok' "/tmp/$t.log" || true); f=$(grep -c '^FAIL' "/tmp/$t.log" || true)
+            crash=$(grep -cE 'Error:|triggerUncaughtException' "/tmp/$t.log" || true)
+            echo "$t ok=$n fail=$f crash=$crash"
+            grep '^FAIL' "/tmp/$t.log" || true
+            if [ "$f" != "0" ] || [ "$crash" != "0" ]; then failed=1; fi
+          done
+          exit $failed
+      - name: Photograph the screens
+        if: always()
+        run: node tools/shots.js shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screens
+          path: shots
+          retention-days: 7
