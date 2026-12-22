@@ -27,11 +27,6 @@
       amcT.name = "AMC Arena"; amcT.problems = amcT.problems.concat(TEXT_BANK.amc23);
       amcT.sub = "Contest technique drills + the real AMC 2023 problems";
     }
-    const aimeT = MATH_TOPICS.find(t => t.id === "aime");
-    if (aimeT && TEXT_BANK.aime24) {
-      aimeT.problems = aimeT.problems.concat(TEXT_BANK.aime24);
-      aimeT.sub = aimeT.problems.length + " real AIME problems (1983–2024)";
-    }
     MATH_TOPICS.push({
       id: "interalg", name: "Advanced Algebra", icon: "🧬", color: "#3a1055",
       sub: TEXT_BANK.interalg.length + " real competition problems: Levels ramp 1→5", diff: 3,
@@ -72,8 +67,10 @@
     });
     const aimeT = MATH_TOPICS.find(t => t.id === "aime");
     if (aimeT) {
-      const scraped = AOPS_BANK.aime.filter(p => !p.q.startsWith("<b>[2024 AIME"));
-      aimeT.problems = aimeT.problems.concat(scraped);
+      // The 2024 papers came in first, so they sit ahead of the rest. Saved progress goes by position: keep this order.
+      const first = [53,654,721,788,855,922,989,119,185,252,319,386,453,520,587,54,655,789,856,923,120,186,253,320,387,454,588];
+      const is24 = p => p.q.startsWith("<b>[2024 AIME"), bank = AOPS_BANK.aime;
+      aimeT.problems = aimeT.problems.concat(first.map(i => bank[i]), bank.filter(p => !is24(p)), bank.filter((p, i) => is24(p) && !first.includes(i)));
       aimeT.sub = aimeT.problems.length + " AIME problems from the official archive (1983-2024)";
       aimeT.lesson = "Problems from past AIME exams, shown exactly as published. Answers are integers from 0 to 999. Grading uses the official answer keys. The first problems in each exam are labeled with low numbers; problem 12 to 15 are among the hardest questions offered to high school students.";
     }

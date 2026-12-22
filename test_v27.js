@@ -142,6 +142,10 @@ const path = require('path'), fs = require('fs'), http = require('http');
   r = await p.evaluate(() => { setNav('chess'); startTest('amc8', CONTESTS.amc8[1]); const on = document.querySelector('#bottomnav .on, #bottomnav .active, #bottomnav [aria-current]'); const t = on && on.textContent.trim(); stopTestTimer(); T = null; delete S.testDraft; save(); showHome(); return t; });
   check(r === 'Math', 'a practice test lights up Math in the menu', r);
 
+  r = await p.evaluate(() => { const all = Object.values(CONTESTS).flat(); const t = MATH_TOPICS.find(x => x.id === 'aime').problems; return { n: all.length, short: all.filter(c => c.probs.length !== c.expected).map(c => c.name), len: t.length, y24: t.slice(29, 56).map(q => q.answer).join(), vague: t.filter(q => /AIME 2024/.test(q.q)).length }; });
+  check(r.n === 193 && !r.short.length, 'all 193 practice tests have every problem', JSON.stringify([r.n, r.short]));
+  check(r.len === 1020 && !r.vague && r.y24 === '204,113,371,385,110,104,721,25,809,116,104,294,540,197,480,73,468,23,321,211,236,45,33,80,55,699,902', 'the 2024 AIME problems kept their places, so old progress still points at the right ones', JSON.stringify(r));
+
   // ---- no emoji in the interface (faces are the exception) ----
   r = await p.evaluate(() => { const bad = {}; const look = n => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style,.av,.avatar-pick,.shopitem,.loginav,#heroAv,.confetti').forEach(x => x.remove()); const m = c.textContent.match(/[\u{1F000}-\u{1FAFF}\u2600-\u2604\u2606-\u26FF\u2702\u2728\u2744\u2B50]/gu); if (m) bad[n] = m.join(''); }; Q = null; showHome(); look('home'); showTrack('math'); look('math'); showTrack('chess'); look('chess'); showProfile(); look('profile'); showBadges(); look('badges'); showBattle(); look('battle'); showDuelSetup(); look('duel'); showAssignmentsHome(); look('assignments'); return bad; });
   check(!Object.keys(r).length, 'no emoji left in the interface', r);

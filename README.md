@@ -6,7 +6,7 @@ It's free and it's at [prathammukewar.github.io/mindmasters](https://prathammuke
 
 ## The problems are real ones
 
-Every AMC 8 from 1999 to 2025, every AMC 10 and 12 from 2000 to 2024, and every AIME from 1983 to 2023, with the official answers, the diagrams and a link to the AoPS solution on each one. That's 191 complete contests and a little over 3,800 different problems. I didn't write any "AMC-style" questions and pass them off as the real thing, because those teach a kid to expect the wrong test.
+Every AMC 8 from 1999 to 2025, every AMC 10 and 12 from 2000 to 2024, and every AIME from 1983 to 2024, with the official answers, the diagrams and a link to the AoPS solution on each one. That's 193 complete contests and a little over 3,800 different problems. I didn't write any "AMC-style" questions and pass them off as the real thing, because those teach a kid to expect the wrong test.
 
 Contest problems start too hard for a lot of nine-year-olds, so there are about 5,000 more around them: school word problems from GSM8K, competition problems by topic from the MATH dataset, a set of olympiad problems from OlympiadBench, and roughly 150 warm-ups written for the app. Some problems sit in more than one arena, and the counts in the app only count each one once.
 
