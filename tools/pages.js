@@ -21,7 +21,7 @@ const seed = () => {   // a made-up student, two months in; no pop-ups over the 
     const p = await (await b.newContext({ viewport: { width, height }, deviceScaleFactor: 2 })).newPage();
     await p.goto(APP); await p.fill('#nameInput', 'Maya'); await p.click('#startBtn'); await p.waitForTimeout(500);
     await p.evaluate(seed); await p.waitForTimeout(300); await p.waitForTimeout(1500);
-    await p.evaluate(() => { document.querySelectorAll('.toast,.confetti,.floatxp,.chestov').forEach(n => n.remove()); S.coins = 612; Q = null; showHome(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { document.querySelectorAll('.toast,.confetti,.floatxp,.chestov').forEach(n => n.remove()); S.coins = 612; Q = null; showHome(); }); await p.mouse.move(2, 2); await p.waitForTimeout(500);
     return p;
   };
   let p = await open(1000, 1000); await p.screenshot({ path: OUT + '/about/img/home.png' });
