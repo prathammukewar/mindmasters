@@ -9,6 +9,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -30,9 +32,15 @@ jobs:
             if [ "$f" != "0" ] || [ "$crash" != "0" ]; then failed=1; fi
           done
           exit $failed
+      - name: Every problem fits on a phone
+        if: always()
+        run: node tools/fit.js
+      - name: Packed diagrams match the originals
+        if: always()
+        run: git show ee1dd00:part14_aops.js > /tmp/part14_original.js && node tools/figcheck.js /tmp/part14_original.js
       - name: Photograph the screens
         if: always()
-        run: node tools/shots.js shots
+        run: node tools/shots.js shots && node tools/pages.js shots/pages
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -39,7 +39,7 @@ function retentionDaily() {
       S.lastGift = today;
       earnCoins(40);
       setTimeout(() => {
-        toast("🎁", "Welcome back, " + (S.name || "champion") + ". Here are 40 coins to restart your journey. Your review queue kept your missed problems warm.");
+        toast(chestIco(20), "Welcome back, " + (S.name || "champion") + ". Here are 40 coins to restart your journey. Your review queue kept your missed problems warm.");
         confetti(24);
       }, 400);
     }
@@ -49,13 +49,13 @@ function retentionDaily() {
 
 /* ---- streak freezes and same-day repair ---- */
 function buyFreeze() {
-  if ((S.freezes || 0) >= 2) { toast("❄", "You already hold 2 streak freezes, the maximum."); return; }
+  if ((S.freezes || 0) >= 2) { toast(ico("snow"), "You already hold 2 streak freezes, the maximum."); return; }
   if ((S.coins || 0) < 150) { toast("!", "A streak freeze costs 150 coins. You have " + (S.coins || 0) + "."); return; }
   askConfirm("Buy a streak freeze?", "150 coins. If you miss one day, a freeze is used automatically and your streak survives.", "Buy", () => {
     S.coins -= 150;
     S.freezes = (S.freezes || 0) + 1;
     save(); renderTopbar(); Sfx.badge();
-    toast("❄", "Streak freeze stored. You hold " + S.freezes + ".");
+    toast(ico("snow"), "Streak freeze stored. You hold " + S.freezes + ".");
     if (typeof showHome === "function") showHome();
   });
 }
@@ -66,11 +66,12 @@ function repairStreak() {
   const prev = S.repairOffer.prev;
   askConfirm("Repair your streak?", "200 coins brings your " + prev + " day streak back to life, today only.", "Repair", () => {
     S.coins -= 200;
-    S.streak = prev + 1;
+    if (S.lastActive === today) S.streak = prev + 1;              // already practiced today
+    else { S.streak = prev; S.lastActive = daysAgoStr(1); }        // back to where it was; today's first answer adds a day
     if (S.streak > S.maxStreak) S.maxStreak = S.streak;
     S.repairOffer = null;
     save(); renderTopbar(); Sfx.level(); confetti(30);
-    toast("🔥", "Streak repaired. " + S.streak + " days and counting.");
+    toast(ico("flame"), "Streak repaired. " + S.streak + " days and counting.");
     if (typeof showHome === "function") showHome();
   });
 }
@@ -116,10 +117,10 @@ function buildTodayCard() {
       asgDone ? '<span class="tdgo" style="color:var(--green)">chest +5</span>' : '<span class="tdgo">chest +5 ›</span>', "Work your teacher assigned. Finishing one adds 5 coins to the chest");
   }
   const chest = chestOpen
-    ? '<div class="chestrow opened"><span class="chesticon">🎁</span><span style="flex:1">Chest opened. A new one arrives tomorrow.</span></div>'
+    ? '<div class="chestrow opened"><span class="chesticon">' + chestIco(24) + '</span><span style="flex:1">Chest opened. A new one arrives tomorrow.</span></div>'
     : chestReady
-      ? '<div class="chestrow ready" id="tdChest" style="cursor:pointer" data-tip="A mystery chest. Open it for coins, freezes or power-ups"><span class="chesticon">🎁</span><span style="flex:1"><b>Your chest is ready.</b> Tap to open it.</span><span class="tdgo">Open ›</span></div>'
-      : '<div class="chestrow"><span class="chesticon">🎁</span><span style="flex:1">Finish the Daily Challenge and solve 10 to unlock today\'s chest.</span></div>';
+      ? '<div class="chestrow ready" id="tdChest" style="cursor:pointer" data-tip="A mystery chest. Open it for coins, freezes or power-ups"><span class="chesticon">' + chestIco(24) + '</span><span style="flex:1"><b>Your chest is ready.</b> Tap to open it.</span><span class="tdgo">Open ›</span></div>'
+      : '<div class="chestrow"><span class="chesticon">' + chestIco(24) + '</span><span style="flex:1">Finish the Daily Challenge and solve 10 to unlock today\'s chest.</span></div>';
   const repair = (S.repairOffer && S.repairOffer.d === today)
     ? '<div class="card repaircard" id="tdRepair" style="cursor:pointer">' +
         '<b style="flex:1">Your ' + S.repairOffer.prev + ' day streak broke while you were away.</b>' +
@@ -132,9 +133,9 @@ function buildTodayCard() {
     '<div class="card todaycard">' +
       '<div class="todayhead">' +
         '<b>Today' + tip("Your daily checklist. Complete the Daily Challenge and solve 10 problems to unlock the chest. Review and assignment work adds bonus coins to it.") + '</b>' +
-        '<span class="todaystreak"><span data-tip="Your streak: days in a row with at least one solve" aria-label="streak">🔥 ' + (S.streak || 0) + '</span><span class="tdfrz" data-tip="Streak freezes you own. A freeze saves your streak on a day you miss" aria-label="streak freezes">❄ ' + (S.freezes || 0) + '</span>' +
-          '<span class="tdfrz" style="color:var(--teal)" data-tip="Fifty-Fifty power-ups you own. One crosses out two wrong choices" aria-label="Fifty-Fifty power-ups">✂ ' + itemsOf().fifty + '</span>' +
-          '<span class="tdfrz" style="color:var(--purple)" data-tip="Piece Hint power-ups you own. One reveals which piece wins the puzzle" aria-label="Piece Hint power-ups">♞ ' + itemsOf().hintP + '</span>' + freezeBtn + '</span>' +
+        '<span class="todaystreak"><span class="tdstreak" data-tip="Your streak: days in a row with at least one problem answered" aria-label="streak">' + ico("flame", 16) + streakNow() + '</span><span class="tdfrz" data-tip="Streak freezes you own. A freeze saves your streak on a day you miss" aria-label="streak freezes">' + ico("snow", 16) + (S.freezes || 0) + '</span>' +
+          '<span class="tdfrz" data-tip="Fifty-Fifty power-ups you own. One crosses out two wrong choices" aria-label="Fifty-Fifty power-ups">' + ico("half", 16) + itemsOf().fifty + '</span>' +
+          '<span class="tdfrz" data-tip="Piece Hint power-ups you own. One reveals which piece wins the puzzle" aria-label="Piece Hint power-ups">' + ico("bulb", 16) + itemsOf().hintP + '</span>' + freezeBtn + '</span>' +
       '</div>' +
       rows + chest +
       '<div class="todayseason">' + seasonLabel((S.season || {}).id || todayStr().slice(0, 7)) + ' Season' +
@@ -160,7 +161,7 @@ function openChest() {
   const today = todayStr();
   if (S.chestOpenOn === today) return;
   const cnt = S.todayDate === today ? S.todayCount : 0;
-  if (!(S.dailyDoneOn === today && cnt >= 10)) { toast("🎁", "The chest unlocks after the Daily Challenge and 10 solves."); return; }
+  if (!(S.dailyDoneOn === today && cnt >= 10)) { toast(chestIco(20), "The chest unlocks after the Daily Challenge and 10 solves."); return; }
   const loot = rollChest(10);
   const lines = [applyLoot(loot)];
   let bonus = 0;
@@ -232,8 +233,8 @@ function accuracyPieHtml() {
 
 /* ---- power-up inventory: consumables that drop from chests ---- */
 const POWERUPS = {
-  fifty: { name: "Fifty-Fifty", icon: "✂", desc: "crosses out two wrong answer choices" },
-  hintP: { name: "Piece Hint", icon: "♞", desc: "reveals the piece that makes the winning move" }
+  fifty: { name: "Fifty-Fifty", icon: ico("half", 20), desc: "crosses out two wrong answer choices" },
+  hintP: { name: "Piece Hint", icon: ico("bulb", 20), desc: "reveals the piece that makes the winning move" }
 };
 function itemsOf() {
   if (!S.items) S.items = { fifty: 0, hintP: 0 };
@@ -259,11 +260,11 @@ function rollChest(base) {
 function applyLoot(loot) {
   if (loot.t === "coins" || loot.t === "jackpot") {
     earnCoins(loot.coins);
-    return { icon: coinIco(17), label: "+" + loot.coins + " coins", sub: loot.t === "jackpot" ? "the rare jackpot roll!" : "" };
+    return { icon: coinIco(17), label: "+" + loot.coins + " coins", sub: loot.t === "jackpot" ? "the rare jackpot roll" : "" };
   }
   if (loot.t === "freeze") {
     S.freezes = (S.freezes || 0) + loot.qty;
-    return { icon: '<span style="color:#8fc7e8">❄</span>', label: loot.qty + "× Streak Freeze", sub: "saves your streak automatically when you miss a day" };
+    return { icon: '<span style="color:#8fc7e8">' + ico("snow", 20) + '</span>', label: loot.qty + "× Streak Freeze", sub: "saves your streak automatically when you miss a day" };
   }
   if (loot.t === "acc") {
     S.accOwned = S.accOwned || [];
@@ -283,11 +284,11 @@ function hintBarHtml(kind, item) {
   const it = itemsOf();
   if (kind === "mc") {
     if (!item.choices || item.choices.length < 4 || it.fifty < 1) return "";
-    return '<div class="hintrow"><button class="btn ghost small" id="fiftyBtn">✂ Fifty-Fifty · ' + it.fifty + ' left</button>' +
+    return '<div class="hintrow"><button class="btn ghost small" id="fiftyBtn">' + ico("half", 16) + 'Fifty-Fifty · ' + it.fifty + ' left</button>' +
       tip("Crosses out two wrong choices. Find more in chests.", true) + '</div>';
   }
   if (it.hintP < 1) return "";
-  return '<div class="hintrow"><button class="btn ghost small" id="pieceHintBtn">♞ Piece Hint · ' + it.hintP + ' left</button>' +
+  return '<div class="hintrow"><button class="btn ghost small" id="pieceHintBtn">' + ico("bulb", 16) + 'Piece Hint · ' + it.hintP + ' left</button>' +
     tip("Highlights the piece that makes the winning move. Find more in chests.", true) + '</div>';
 }
 function useFifty(item, btn) {
@@ -311,7 +312,7 @@ function useFifty(item, btn) {
   save();
   btn.closest(".hintrow").remove();
   Sfx.click();
-  floatUp("✂ two wrong choices gone", "var(--teal)", 60);
+  floatUp("Two wrong choices gone", "var(--teal)", 60);
 }
 function usePieceHint(btn) {
   const it = itemsOf();
@@ -325,7 +326,7 @@ function usePieceHint(btn) {
   BP.sel = from;
   redrawPuzzle();
   const tb = document.getElementById("puzzleTurn");
-  if (tb) tb.innerHTML = "♞ This piece makes the winning move.";
+  if (tb) tb.innerHTML = "This piece makes the winning move.";
   it.hintP--;
   save();
   btn.closest(".hintrow").remove();
@@ -359,7 +360,7 @@ function showChestAnim(opts) {
           '<div class="chline">' + (l.icon || "") + '<span>' + l.label + '</span></div>' +
           (l.sub ? '<div class="chsub2">' + l.sub + '</div>' : '')).join("") +
       '</div>' +
-      (opts.jackpot ? '<div class="chjack">JACKPOT!</div>' : '') +
+      (opts.jackpot ? '<div class="chjack">Jackpot</div>' : '') +
       '<div class="chtitle">' + (opts.title || "Chest") + '</div>' +
       (opts.sub ? '<div class="chsub">' + opts.sub + '</div>' : '') +
       '<div class="chtap">Tap to collect</div>' +
@@ -422,12 +423,11 @@ function finishOnboarding() {
   confetti(60); Sfx.level();
   setScreen(
     '<div class="card results">' +
-      '<div style="font-size:44px;margin-bottom:4px">🎉</div>' +
       '<h2>Welcome aboard, ' + esc(S.name) + '</h2>' +
       '<div class="score">Welcome Quest complete · ' + Q.correctThisRun + ' / 3 correct · <b style="color:var(--gold)">+50 coins</b></div>' +
       '<div class="lessonbox" style="text-align:left;margin-top:14px">Here is how MindMasters works. ' +
         'Your <b>Today</b> checklist unlocks a mystery chest every day, holding coins, cosmetics, or power-ups. ' +
-        'Your welcome pack already has a <b>✂ Fifty-Fifty</b> (crosses out two wrong choices) and a <b>♞ Piece Hint</b> (reveals the winning chess piece). ' +
+        'Your welcome pack already has a <b>Fifty-Fifty</b> (crosses out two wrong choices) and a <b>Piece Hint</b> (reveals the winning chess piece). ' +
         'Solving problems raises your <b>rating</b>, and math plus chess together form your <b>Mind Rating</b>. ' +
         'Coins buy characters, skins and accessories in the <b>Avatar Studio</b>. ' +
         'Come back tomorrow to start your streak.</div>' +
@@ -497,7 +497,7 @@ function challengePickRefs() {
     MATH_TOPICS.forEach(t => {
       const pool = [];
       t.problems.forEach((p, gi) => {
-        if (p.type !== "board" && Math.abs((p.er || 1200) - elo) <= spread) pool.push(gi);
+        if (p.type !== "board" && !p.nofig && Math.abs((p.er || 1200) - elo) <= spread) pool.push(gi);
       });
       if (pool.length > bestPool.length) { best = t.id; bestPool = pool; }
     });
@@ -533,7 +533,7 @@ function startChallengeCreate() {
   startChallengeRun(refs, "create");
 }
 function acceptChallengeInput(raw) {
-  const code = (String(raw).match(/MMC1-[A-Za-z0-9+/=]+-[a-z0-9]{4}/) || [])[0];
+  const code = (plainCodes(raw).match(/MMC1-[A-Za-z0-9+/=]+-[a-z0-9]{4}/) || [])[0];
   const p = code && parseChallengeCode(code);
   if (!p) { toast("!", "No valid challenge code found. Codes start with MMC1-."); return; }
   S.challenges = S.challenges || {};
@@ -597,14 +597,14 @@ function showChallengeCompare(rec, coinsWon, replyCode) {
   if (win) { confetti(50); Sfx.level(); } else Sfx.almost();
   setScreen(
     '<div class="card results">' +
-      '<h2 style="margin-top:6px">' + (win ? "Victory!" : tie ? "A perfect tie" : "So close") + '</h2>' +
+      '<h2 style="margin-top:6px">' + (win ? "You win" : tie ? "A perfect tie" : "So close") + '</h2>' +
       '<div class="chalcompare">' +
         '<div class="chalside me"><div class="cname">' + esc(S.name || "You") + '</div><div class="cscore num">' + rec.mine + '</div></div>' +
         '<div class="chalvs">vs</div>' +
         '<div class="chalside"><div class="cname">' + esc(rec.vs || "Friend") + '</div><div class="cscore num">' + rec.theirs + '</div></div>' +
       '</div>' +
       '<div class="score">' + (win ? "You outscored " + esc(rec.vs || "your friend") + (coinsWon ? " and earned " + coinsWon + " coins." : ".")
-        : tie ? "Equal minds think alike. No coins change hands." : esc(rec.vs || "Your friend") + " takes this one. Challenge them again!") + '</div>' +
+        : tie ? "Equal minds think alike. No coins change hands." : esc(rec.vs || "Your friend") + " takes this one. Challenge them again.") + '</div>' +
       (replyCode ? '<div class="mycode" style="text-align:left;margin-top:12px">' + replyCode + '</div>' +
         '<p class="sub" style="margin-top:6px">Send this reply code back so they see the result too.</p>' : '') +
       '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">' +

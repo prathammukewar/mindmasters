@@ -103,8 +103,10 @@ const path = require('path');
   // answer first with keyboard 'B'
   await page.keyboard.press('b');
   await page.waitForTimeout(500);
+  (await page.evaluate(() => T.i === 0 && T.entries[0].ans === 'B')) ? ok('an answer is recorded without jumping ahead') : fail('answer not kept in place');
+  await page.click('#testNext'); await page.waitForTimeout(200);
   // leave second blank
-  await page.click('#blankBtn');
+  await page.click('#testNext');
   await page.waitForTimeout(300);
   // finish rest quickly via engine
   const testInfo = await page.evaluate(() => {
@@ -115,7 +117,7 @@ const path = require('path');
   });
   await page.waitForTimeout(400);
   const scoreTxt = await page.textContent('#screen-root');
-  scoreTxt.includes('Official score') ? ok('test scored (' + testInfo.n + ' problems)') : fail('no score screen');
+  /Score:/.test(scoreTxt) ? ok('test scored (' + testInfo.n + ' problems)') : fail('no score screen');
   const testsTaken = await page.evaluate(() => S.testsTaken);
   testsTaken === 1 ? ok('testsTaken counted') : fail('testsTaken: ' + testsTaken);
   await page.click('#ansBtn');

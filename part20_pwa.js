@@ -66,6 +66,6 @@ function homeScreenTip() {
   S.a2hsTip = 1;
   save();
   setTimeout(() => {
-    toast("📌", "Tip: tap Share, then Add to Home Screen. MindMasters becomes an app and your saved progress is protected.");
+    toast(ico("phone"), "Tip: tap Share, then Add to Home Screen. MindMasters becomes an app and your saved progress is protected.");
   }, 2500);
 }

@@ -6,19 +6,21 @@ It's free and it's at [prathammukewar.github.io/mindmasters](https://prathammuke
 
 ## The problems are real ones
 
-Every AMC 8 back to 1999, every AMC 10 and 12 back to 2000, every AIME back to 1983. Official answers, the original diagrams, and a link to the AoPS solution on each problem. 13,585 of them, and not one is invented, because a made-up "AMC-style" question teaches a kid to expect the wrong thing on contest day.
+Every AMC 8 from 1999 to 2025, every AMC 10 and 12 from 2000 to 2024, and every AIME from 1983 to 2023, with the official answers, the diagrams and a link to the AoPS solution on each one. That's 191 complete contests and a little over 3,800 different problems. I didn't write any "AMC-style" questions and pass them off as the real thing, because those teach a kid to expect the wrong test.
 
-Chess is 13,531 rated puzzles and an engine that plays a real game, so the same account does tactics on Tuesday and a full pass-and-play match on Wednesday.
+Contest problems start too hard for a lot of nine-year-olds, so there are about 5,000 more around them: school word problems from GSM8K, competition problems by topic from the MATH dataset, a set of olympiad problems from OlympiadBench, and roughly 150 warm-ups written for the app. Some problems sit in more than one arena, and the counts in the app only count each one once.
+
+Chess is 13,531 rated puzzles, plus a board that knows every rule so two people can play a full game on one device. There's no computer opponent yet.
 
 ## What a session is
 
-Ten problems, chosen against your rating, pulled from every topic at once instead of one chapter at a time. Get one wrong and it comes back tomorrow. Math and chess each carry their own rating, the profile draws a line of every rated game you've played, and there's a streak, a daily challenge, monthly seasons, an avatar shop and a chest that only opens once the day's checklist is done. None of that is subtle. It isn't supposed to be, it's aimed at nine-year-olds.
+Ten problems, chosen against your rating, pulled from every topic at once instead of one chapter at a time. Get one wrong and it comes back tomorrow. Math and chess each carry their own rating, the profile draws a line of every rated game you've played, and there's a streak, a daily challenge, monthly seasons, an avatar shop and a chest that only opens once the day's checklist is done. A streak counts days you practiced, so opening the app isn't enough. None of that is subtle. It isn't supposed to be, it's aimed at nine-year-olds.
 
 <img src="about/img/phone.png" alt="The home screen, day 23 of a streak" width="300">
 
 ## Handing it to a class
 
-Build an assignment and drop the link in the class group chat. A kid who taps it lands on problem one, even if they've never opened the app. They send back a submission code when they're done, which fills in your roster, flags whoever skipped it, and shows which problem tripped the most kids. Nobody makes an account and nothing needs a connection. If you'd rather have a live leaderboard there's an optional free Firebase setup, explained inside the app. `docs/` has a quick start and a one-pager you can hand to a coordinator.
+Build an assignment and drop the link in the class group chat. A kid who taps it lands on problem one, even if they've never opened the app. When they finish, they send back a link, and opening it files their score, flags whoever skipped it, and shows which problem tripped the most kids. You can read any problem and its solution before you assign it. Nobody makes an account on a server. If you'd rather have a live leaderboard there's an optional free Firebase setup, explained inside the app. `docs/` has a quick start and a one-pager you can hand to a coordinator.
 
 ## Editing it
 
@@ -28,23 +30,23 @@ Build an assignment and drop the link in the class group chat. A kid who taps it
 python3 assemble.py
 ```
 
-The whole app is one HTML file with every problem, diagram and font inlined. That's the trade: a 21 MB first load, and after that it runs offline forever, off a school Chromebook with the wifi down or off a file on a USB stick.
+The whole app is one 17 MB HTML file with every problem, diagram and font inlined, so it runs with the wifi down, or off a USB stick.
+
+Every push runs the browser tests on GitHub and photographs each screen. To run them yourself:
 
 ```
 npm i playwright && npx playwright install chromium
-node test_v12.js && node test_v12b.js && node test_v13.js && node test_v17.js && node test_v18.js && node test_v20.js && node test_v21.js && node test_v22.js && node test_v23.js && node test_v24.js && node test_v25.js && node test_v26.js
+for t in test_v*.js; do node $t; done
 ```
 
 If Playwright's own browser isn't installed, point the suites at Chrome: `MM_CHROMIUM="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`.
 
 ## What isn't done
 
-The first visit is slow. It's 6 MB over the wire and about fourteen seconds on an ordinary phone connection, with a loading screen where there used to be nothing. Splitting the problem archive out of the first download is the real fix.
-
 Progress lives in one browser on one device. There's a backup code that carries an account somewhere else, but that's a workaround for the real fix, which is accounts that sync, and I haven't built that yet.
 
-The bigger gap is that nobody has used this for a whole season. I know the rating picks the right problem, because I can measure that. What I don't know is whether a rating is enough to bring a kid back on a Thursday when nothing is due, and my own students are about to be the ones who tell me.
+The bigger gap is that nobody has used this for a whole season. The rating picks problems near a student's level, and I can check that. What I don't know is whether a rating is enough to bring a kid back on a Thursday when nothing is due, and my own students are about to be the ones who tell me.
 
 ---
 
-AMC and AIME problems are copyright the Mathematical Association of America and appear here for practice. Chess positions come from public game records.
+AMC and AIME problems are copyright the Mathematical Association of America and appear here for practice. [MATH](https://github.com/hendrycks/math) and [GSM8K](https://github.com/openai/grade-school-math) are MIT licensed; the olympiad set is from [OlympiadBench](https://github.com/OpenBMB/OlympiadBench). Chess positions come from public game records, and the pieces were drawn by Colin M.L. Burnett (BSD license).

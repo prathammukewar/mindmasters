@@ -296,18 +296,45 @@
   // shared problem identity: solving a problem anywhere credits every bank that contains it
   window.UID_INDEX = {};
   let uidSeq = 0;
-  const contentKey = p => (p.fen ? "F" + p.fen : "Q" + String(p.q).replace(/^<b>\[[^\]]*\]<\/b>\s*/, "").slice(0, 140));
-  const keyToUid = {};
+  const untag = q => String(q).replace(/^\s*<b>\[[^\]]*\]<\/b>\s*/, "");
+  // the letters and digits of a question, without its tag, formatting or answer choices
+  const bareText = q => {
+    let s = untag(q);
+    const m = s.search(/\(\s*(?:\\[a-z]+\{)?\s*A\s*\}?\s*\)/);
+    if (m > 30) s = s.slice(0, m);
+    return s.replace(/&[a-z]+;/g, "").replace(/<[^>]+>|\u27E6FIG\d+\u27E7|\\[a-zA-Z]+/g, " ").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  };
+  /* Two problems that open the same way are the same problem only when the rest agrees too.
+     A contest can hang three questions on one story, so the opening alone is not enough. */
+  const sameProblem = (p, q) => {
+    const a = bareText(p.q), b = bareText(q.q);
+    if (a === b || p.type !== q.type) return true;   // a typed-answer copy of a multiple choice problem
+    if ((p.type === "mc" ? p.ci : String(p.answer)) !== (q.type === "mc" ? q.ci : String(q.answer))) return false;
+    const n = Math.max(a.length, b.length), k = Math.min(a.length, b.length);
+    let i = 0, j = 0;
+    while (i < k && a[i] === b[i]) i++;
+    while (j < k - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    return n - i - j <= Math.min(24, n * 0.1);
+  };
+  const byOpening = {};
   const register = (tid, arr) => {
     arr.forEach((p, gi) => {
-      const ck = contentKey(p);
-      if (!(ck in keyToUid)) keyToUid[ck] = ++uidSeq;
-      p.uid = keyToUid[ck];
+      if (!p.uid) {
+        const key = p.fen ? "F" + p.fen : "Q" + untag(p.q).slice(0, 140);
+        const group = byOpening[key] = byOpening[key] || [];
+        const twin = group.find(o => p.fen || sameProblem(o, p));
+        p.uid = twin ? twin.uid : ++uidSeq;
+        if (!twin) group.push(p);
+      }
       (UID_INDEX[p.uid] = UID_INDEX[p.uid] || []).push([tid, gi]);
     });
   };
   MATH_TOPICS.forEach(t => register(t.id, t.problems));
+  window.DIFFERENT_MATH = uidSeq;                    // different problems, however many topics list them
   CHESS_MODULES.forEach(m => register(m.id, m.items));
+  window.DIFFERENT_CHESS = uidSeq - DIFFERENT_MATH;
+  // two contest problems that cannot be solved without a picture we do not have: kept for practice tests, never served in training
+  MATH_TOPICS.forEach(t => t.problems.forEach(p => { if (/^<b>\[(2000 AMC 12 · #22|2014 AMC 10A · #19)\]/.test(p.q)) p.nofig = 1; }));
 
   // ---- practice-test index: group competition problems by contest ----
   window.CONTESTS = {};
@@ -410,7 +437,7 @@ const DEFAULT_STATE = {
   coins: 0, coinsEarned: 0, owned: null, frame: "none",
   goalDays: 0, earlySolves: 0, lateSolves: 0, weekendSolves: 0,
   hardSolved: 0, bestScalp: 0, daysActive: 0,
-  asgDone: 0, asgPerfect: 0, testAce: 0, testArenas: {},
+  asgDone: 0, asgPerfect: 0, testAce: 0, testArenas: {}, testDraft: null,
   freezes: 0, repairOffer: null, chestOpenOn: "", revToday: null, asgToday: null,
   season: null, seasonHist: {}, challenges: {}, metrics: {}, onboarded: 0, lastGift: "", pbCount: 0,
   tryFirst: 0, trySecond: 0, tryFailed: 0, tryQuit: 0,
@@ -590,19 +617,33 @@ function todayStr() {
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
+function daysAgoStr(k) {
+  const y = new Date(); y.setDate(y.getDate() - k);
+  return y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0");
+}
+/* the streak as it stands: alive after an answer today or yesterday, or when a freeze can cover the one missed day */
+function streakNow() {
+  const l = S.lastActive;
+  return l && (l === todayStr() || l === daysAgoStr(1) || (l === daysAgoStr(2) && (S.freezes || 0) > 0)) ? (S.streak || 0) : 0;
+}
+/* opening the app: seasons and gifts arrive, and a streak that broke while away can be repaired today */
+function openDay() {
+  retentionDaily();
+  if (streakNow() === 0 && (S.streak || 0) >= 3) { S.repairOffer = { d: todayStr(), prev: S.streak }; S.streak = 0; save(); }
+}
+/* the first answer of the day extends the streak */
 function touchStreak() {
   retentionDaily();   // seasons roll over and comeback gifts arrive before the streak is judged
   const today = todayStr();
   if (S.lastActive === today) return;
-  const dstr = k => { const y = new Date(); y.setDate(y.getDate() - k); return y.getFullYear() + "-" + String(y.getMonth() + 1).padStart(2, "0") + "-" + String(y.getDate()).padStart(2, "0"); };
-  const yest = dstr(1), before2 = dstr(2);
+  const yest = daysAgoStr(1), before2 = daysAgoStr(2);
   S.daysActive = (S.daysActive || 0) + 1;
   if (S.lastActive === yest) {
     S.streak = S.streak + 1;
   } else if (S.lastActive === before2 && (S.freezes || 0) > 0) {
     S.freezes--;                                   // one missed day: a stored freeze saves the streak
     S.streak = S.streak + 1;
-    setTimeout(() => toast("\u2744", "A streak freeze covered yesterday. Your " + S.streak + " day streak lives on. Freezes left: " + S.freezes + "."), 700);
+    setTimeout(() => toast(ico("snow"), "A streak freeze covered yesterday. Your " + S.streak + " day streak lives on. Freezes left: " + S.freezes + "."), 700);
   } else {
     if ((S.streak || 0) >= 3) S.repairOffer = { d: today, prev: S.streak };   // same-day repair offer
     S.streak = 1;
@@ -747,13 +788,12 @@ function confetti(n) {
 function askConfirm(title, msg, yesLabel, onYes, noLabel) {
   const ov = document.createElement("div");
   ov.className = "mmodal";
-  ov.innerHTML = '<div class="mbox"><h3>' + title + '</h3><p>' + msg + '</p>' +
+  ov.innerHTML = '<div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="mmTitle" aria-describedby="mmMsg"><h3 id="mmTitle">' + title + '</h3><p id="mmMsg">' + msg + '</p>' +
     '<div class="mrow"><button class="btn ghost" id="mmNo">' + (noLabel || "Cancel") + '</button>' +
     '<button class="btn gold" id="mmYes">' + yesLabel + '</button></div></div>';
-  document.body.appendChild(ov);
-  ov.querySelector("#mmNo").addEventListener("click", () => ov.remove());
-  ov.querySelector("#mmYes").addEventListener("click", () => { ov.remove(); onYes(); });
-  ov.addEventListener("click", e => { if (e.target === ov) ov.remove(); });
+  dialogOn(ov, ov.querySelector("#mmNo"));
+  ov.querySelector("#mmNo").addEventListener("click", ov.closeDialog);
+  ov.querySelector("#mmYes").addEventListener("click", () => { ov.closeDialog(); onYes(); });
 }
 
 /* ---- Smart Review queue: missed problems come back the next day ---- */
@@ -779,8 +819,9 @@ function reviewDue() {
     if (r.due > today) continue;
     const items = topicItems(r.t);
     const item = items && items[r.gi];
-    if (!item || item.uid !== +uid) { delete S.reviewQueue[uid]; continue; }
-    out.push({ uid: +uid, item, gi: r.gi, tid: r.t, track: r.track });
+    if (!item) { delete S.reviewQueue[uid]; continue; }
+    if (item.uid !== +uid) { delete S.reviewQueue[uid]; S.reviewQueue[item.uid] = r; }   // saved by an older version: the position is what counts
+    out.push({ uid: item.uid, item, gi: r.gi, tid: r.t, track: r.track });
   }
   return out;
 }
@@ -790,7 +831,7 @@ function renderTopbar() {
   const li = levelInfo(S.xp);
   document.getElementById("chipLevel").textContent = "Lv " + li.lvl + " · " + li.title;
   document.getElementById("chipXP").textContent = S.xp + " XP";
-  document.getElementById("chipStreak").textContent = S.streak + " day streak";
+  document.getElementById("chipStreak").textContent = streakNow() + " day streak";
   document.getElementById("chipCoins").textContent = (S.coins || 0) + (S.coins === 1 ? " coin" : " coins");
 }
 function setNav(active) {
@@ -828,7 +869,7 @@ function a11yEnhance(root) {
   root.querySelectorAll("button[title]:not([aria-label]),[role=button][title]:not([aria-label])")
     .forEach(el => el.setAttribute("aria-label", el.title));
   root.querySelectorAll("div,span,td,li").forEach(el => {
-    if (el.dataset.kb) return;
+    if (el.dataset.kb || el.closest(".katex,.board,svg")) return;   // never controls: math, squares (they manage themselves), drawings
     const tagged = el.getAttribute("role") === "button";
     if (!tagged) {
       if (getComputedStyle(el).cursor !== "pointer") return;
@@ -852,18 +893,21 @@ function tip(text, left) {
 const TOPIC_GLYPHS = {
   arith: "÷", prealg: "x", algebra: "Σ", geometry: "△", counting: "nCr", numtheory: "ℤ",
   amc: "A", amc8: "8", amc10: "10", amc12: "12", aime: "15", olymp: "Ω", interalg: "α", precalc: "θ", vault: "V",
-  openings: "♟", tactics: "♞", endgames: "♜", strategy: "♝",
-  limate1: "♚", limate2: "♚", limatedeep: "♚", lifork: "♞", lipin: "♟", liskewer: "♝", lidisc: "♗",
-  lisac: "♛", lihang: "♟", lideflect: "♞", liend: "♜", lipromo: "♟", lidef: "♚", liking: "♛", liopen: "♟", ligm: "♚"
+};
+const TOPIC_PIECES = {
+  openings: "P", tactics: "N", endgames: "R", strategy: "B",
+  limate1: "K", limate2: "K", limatedeep: "K", lifork: "N", lipin: "P", liskewer: "B", lidisc: "B",
+  lisac: "Q", lihang: "P", lideflect: "N", liend: "R", lipromo: "P", lidef: "K", liking: "Q", liopen: "P", ligm: "K"
 };
 function tGlyph(t) {
   if (TOPIC_GLYPHS[t.id]) return TOPIC_GLYPHS[t.id];
-  if (/[♔-♟]/.test(t.icon || "")) return t.icon;
+  if (TOPIC_PIECES[t.id]) return pieceSvg(TOPIC_PIECES[t.id], 34);
   return (t.name || "?").replace(/[^A-Za-z]/g, "").slice(0, 1) || "?";
 }
 
 /* render a problem/solution string: LaTeX -> KaTeX HTML for imported problems, passthrough otherwise.
    ⟦FIGn⟧ tokens become the problem's rendered diagrams. */
+function figSvg(f) { return String(f || "").replace(/ d='@(\d+)'/g, (m, i) => " d='" + (AOPS_GLYPHS[+i] || "") + "'"); }
 function fmt(item, str) {
   let out;
   if (item && item.tex && typeof katex !== "undefined") {
@@ -873,7 +917,7 @@ function fmt(item, str) {
   }
   if (item && item.figs) {
     out = out.replace(/⟦FIG(\d+)⟧/g, (m, i) => {
-      const f = item.figs[+i] || "";
+      const f = figSvg(item.figs[+i]);
       const wm = f.match(/<svg[^>]*?width='([0-9.]+)pt'/);
       const wpt = wm ? parseFloat(wm[1]) : 0;
       if (wpt && wpt < 30) return '<div class="asyfig asyfig-inline">' + f + '</div>';   // tiny inline symbol: keep natural size
@@ -887,14 +931,29 @@ function fmt(item, str) {
 /* answer checks that honor dual-accepted official answers */
 function mcGood(item, ci) { return ci === item.ci || (item.ci2 != null && ci === item.ci2); }
 function numGood(item, v) { return answersMatch(v, item.answer) || (item.alt != null && answersMatch(v, item.alt)); }
-/* numeric grading that understands integers, decimals and fractions like 3/8 */
-function parseNumeric(s) {
-  s = String(s).trim().replace(/,/g, "").replace(/\s+/g, "");
-  let m = s.match(/^(-?\d+)\/(\d+)$/);
-  if (m) { const d = +m[2]; if (!d) return null; return (+m[1]) / d; }
-  m = s.match(/^-?\d+(\.\d+)?$/);
-  if (m) return parseFloat(s);
-  return null;
+/* Reads what a student would type: 42, -7, .5, 1,200, 3/8, 1 1/2, $36, 25%, x = 4, 540 degrees.
+   Returns null when it is not a number at all. */
+function parseNumeric(raw) {
+  let s = String(raw).trim().replace(/[\u2212\u2010-\u2014]/g, "-").replace(/\u2044/g, "/").replace(/^[a-z]\s*=\s*/i, "")
+    .replace(/^(-?)\s*\$\s*/, "$1").replace(/\s*(%|\u00B0|[a-z][a-z.]*(\s+[a-z.]+)*)$/i, "").replace(/(\d),(?=\d{3}(\D|$))/g, "$1").trim();
+  let m = s.match(/^(-?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/);   // a mixed number
+  if (m) return +m[4] ? (m[1] ? -1 : 1) * (+m[2] + m[3] / m[4]) : null;
+  s = s.replace(/\s+/g, "");
+  m = s.match(/^([-+]?\d*\.?\d+)\/(-?\d*\.?\d+)$/);
+  if (m) return +m[2] ? m[1] / m[2] : null;
+  return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : null;
+}
+/* What to say instead of using up a try, or "" when the answer should be graded. */
+function typedAnswerNote(raw, answer) {
+  const u = parseNumeric(raw);
+  if (u === null) return "Type a number, like 42, -7, 3/8 or 2.5.";
+  const a = parseNumeric(answer), dec = (String(raw).match(/\.(\d{2,})\D*$/) || [])[1];
+  // 0.33 for 1/3: worked out correctly, then rounded
+  if (dec && /\//.test(String(answer)) && a !== null && !answersMatch(raw, answer)) {
+    const k = Math.pow(10, dec.length);
+    if (Math.abs(Math.round(a * k) / k - u) < 1e-9 || Math.abs(Math.trunc(a * k) / k - u) < 1e-9) return "You are on the right track. This answer has to be exact, so type it as a fraction.";
+  }
+  return "";
 }
 function answersMatch(user, answer) {
   const u = parseNumeric(user), a = parseNumeric(answer);
@@ -903,7 +962,6 @@ function answersMatch(user, answer) {
 }
 
 /* ================= SHARED BOARD RENDERING ================= */
-const GLYPHS = { K: "♚", Q: "♛", R: "♜", B: "♝", N: "♞", P: "♟", k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
 const isWhitePiece = p => p && p === p.toUpperCase();
 function sqName(idx) { return Engine.sqName(idx); }
 function sqIdx(name) { return Engine.sqIdx(name); }
@@ -926,7 +984,7 @@ function drawBoardEl(el, st, opts) {
     d.dataset.i = i;
     const pc = st.b[i];
     if (pc) {
-      d.innerHTML = '<span class="pc ' + (isWhitePiece(pc) ? "w" : "b") + '">' + GLYPHS[pc] + '</span>';
+      d.innerHTML = '<span class="pc ' + (isWhitePiece(pc) ? "w" : "b") + '">' + pieceSvg(pc) + '</span>';
     }
     if (opts.onTap) {
       d.setAttribute("role", "button");
@@ -945,7 +1003,7 @@ function drawBoardEl(el, st, opts) {
     el.appendChild(d);
   }
 }
-/* slide a piece glyph from one square to another, then call done() */
+/* slide a piece from one square to another, then call done() */
 function animateMove(boardEl, fromI, toI, pieceChar, done) {
   const fs = boardEl.querySelector('[data-i="' + fromI + '"]');
   const ts = boardEl.querySelector('[data-i="' + toI + '"]');
@@ -957,8 +1015,7 @@ function animateMove(boardEl, fromI, toI, pieceChar, done) {
   clone.className = "slideclone";
   clone.style.left = fr.left + "px"; clone.style.top = fr.top + "px";
   clone.style.width = fr.width + "px"; clone.style.height = fr.height + "px";
-  clone.style.fontSize = getComputedStyle(fs).fontSize;
-  clone.innerHTML = '<span class="pc ' + (isWhitePiece(pieceChar) ? "w" : "b") + '">' + GLYPHS[pieceChar] + '</span>';
+  clone.innerHTML = '<span class="pc ' + (isWhitePiece(pieceChar) ? "w" : "b") + '">' + pieceSvg(pieceChar) + '</span>';
   document.body.appendChild(clone);
   let finished = false;
   const finish = () => { if (finished) return; finished = true; clone.remove(); done(); };
@@ -981,31 +1038,25 @@ let welcomeRole = "student";
 function showWelcome() {
   document.getElementById("topbar").classList.add("hidden");
   document.getElementById("bottomnav").classList.add("hidden");
-  setScreen(
-    '<div id="welcome">' +
-    '<div class="biglogo"><svg viewBox="0 0 24 24" width="64" height="64"><rect x="1.5" y="1.5" width="21" height="21" rx="5.5" fill="none" stroke="var(--gold)" stroke-width="1.6"/><path d="M6.5 17V8l5.5 6 5.5-6v9" fill="none" stroke="var(--gold)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
-    '<h1>MindMasters Academy</h1>' +
-    '<p class="sub" style="margin-top:8px">Train your brain in <b>math</b> and <b>chess</b>. Earn a rating, keep a streak, climb the leaderboard.</p>' +
-    '<div class="programs"><div class="prog">North South Foundation · Math</div><div class="prog">CheckMates · Chess</div></div>' +
-    (authActive() ? '' : '<p class="sub trustline">I coach math and chess, and I built this for my own students. It is free, and nothing you do here leaves this device.' +
-      (/^https?:$/.test(location.protocol) ? ' <a href="about/" id="aboutLink">More about it</a>' : '') + '</p>') +
-    (authActive() ? '' :
-    '<div class="roleseg">' +
-      '<button class="rolebtn' + (welcomeRole === "student" ? " sel" : "") + '" data-role="student">I am a student</button>' +
-      '<button class="rolebtn' + (welcomeRole === "teacher" ? " sel" : "") + '" data-role="teacher">I am a teacher</button>' +
-    '</div>') +
-    (!authActive() && typeof deepLinkNote === "function" ? deepLinkNote("welcome") : '') +
-    '<input id="nameInput" maxlength="20" placeholder="Your name" autocomplete="off">' +
-    (welcomeRole === "student" ? '<div class="avatar-row">' + AVATAR_CHOICES().map(a =>
-      '<button class="avatar-pick' + (a === pickedAvatar ? ' sel' : '') + '" data-av="' + a + '">' + a + '</button>').join("") + '</div>' : '') +
-    pwFieldsHtml(welcomeRole) +
-    '<button class="btn gold" id="startBtn" style="font-size:16px;padding:13px 34px">' + (authActive() ? "Save" : welcomeRole === "teacher" ? "Create Teacher Account" : "Start Training") + '</button>' +
-    (!authActive() && welcomeRole === "student" ? '<div style="margin-top:10px" id="pwToggleRow"><button class="btn ghost small" id="pwToggle">Add a password (optional)</button></div>' : '') +
-    (Object.keys(authUsers()).length && !authActive()
-      ? '<div style="margin-top:12px"><button class="btn ghost small" id="backLogin">← Back to accounts</button></div>'
-      : (!authActive() ? '<div style="margin-top:12px"><button class="btn ghost small" id="welcomeRestore">Moving devices? Restore a backup</button></div>' : '')) +
-    '</div>'
-  );
+  const editing = !!authActive(), early = window.EARLY;
+  const below =
+    (!editing && welcomeRole === "student" ? '<div id="pwToggleRow"><button class="btn ghost small" id="pwToggle">Add a password (optional)</button></div>' : '') +
+    (editing ? '' : Object.keys(authUsers()).length
+      ? '<div><button class="btn ghost small" id="backLogin">← Back to accounts</button></div>'
+      : '<div><button class="btn ghost small" id="welcomeRestore">Moving devices? Restore a backup</button></div>');
+  if (early && !early.done && welcomeRole === "student" && document.getElementById("nameInput")) {
+    // the early screen is already up and may be half filled in: keep it, and add what it lacked
+    document.getElementById("wPw").innerHTML = pwFieldsHtml(welcomeRole);
+    document.getElementById("wBelow").innerHTML = below;
+    a11yEnhance(ROOT);
+  } else {
+    setScreen(welcomeHtml({
+      role: welcomeRole, faces: AVATAR_CHOICES(), face: pickedAvatar, editing, about: /^https?:$/.test(location.protocol),
+      link: !editing && typeof deepLinkNote === "function" ? deepLinkNote("welcome") : "", pw: pwFieldsHtml(welcomeRole), below
+    }));
+    if (early && !early.done) document.getElementById("nameInput").value = early.name;
+  }
+  if (early) early.done = true;
   document.querySelectorAll(".rolebtn").forEach(b => b.addEventListener("click", () => {
     welcomeRole = b.dataset.role;
     showWelcome();
@@ -1023,7 +1074,7 @@ function showWelcome() {
   if (wr) wr.addEventListener("click", () => showRestoreScreen(showWelcome));
   document.querySelectorAll(".avatar-pick").forEach(b => b.addEventListener("click", () => {
     pickedAvatar = b.dataset.av;
-    document.querySelectorAll(".avatar-pick").forEach(x => x.classList.toggle("sel", x.dataset.av === pickedAvatar));
+    document.querySelectorAll(".avatar-pick").forEach(x => { const on = x.dataset.av === pickedAvatar; x.classList.toggle("sel", on); x.setAttribute("aria-pressed", String(on)); });
   }));
   const nameEl = document.getElementById("nameInput");
   if (welcomeRole === "student" && S.name) nameEl.value = S.name;
@@ -1038,13 +1089,7 @@ function showWelcome() {
         showTeacherHome();
         return;
       }
-      S.name = nm;
-      S.avatar = pickedAvatar;
-      setRole("student");
-      touchStreak(); save();
-      toast("★", "Welcome, " + esc(nm) + ". Your journey begins.");
-      if (!S.onboarded && typeof pendingDeepLink === "function" && pendingDeepLink()) { S.onboarded = 1; save(); }   // a link is waiting: go straight to it
-      if (!S.onboarded) startOnboarding(); else showHome();
+      enterStudent(nm);
     };
     if (authActive()) { authUpdateName(nm, welcomeRole === "student" ? pickedAvatar : null); proceed(); return; }
     const pw = (document.getElementById("pwInput") || {}).value || "";
@@ -1057,16 +1102,28 @@ function showWelcome() {
   nameEl.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
 }
 
+/* a student account exists: put them straight into the app */
+function enterStudent(nm) {
+  S.name = nm;
+  S.avatar = pickedAvatar;
+  setRole("student");
+  openDay(); save();
+  toast("★", "Welcome, " + esc(nm) + ". Your journey begins.");
+  if (!S.onboarded && typeof pendingDeepLink === "function" && pendingDeepLink()) { S.onboarded = 1; save(); }   // a link is waiting: go straight to it
+  if (!S.onboarded) startOnboarding(); else showHome();
+}
 function trackStats(track) {
-  const topics = track === "math" ? MATH_TOPICS.map(t => t.id) : CHESS_MODULES.map(m => m.id);
-  let done = 0, total = 0;
-  topics.forEach(id => { done += correctCount(id); total += topicItems(id).length; });
-  return { done, total };
+  const solved = new Set();
+  (track === "math" ? MATH_TOPICS : CHESS_MODULES).forEach(t => {
+    const items = t.problems || t.items;
+    for (const gi of Object.keys(prog(t.id).correct)) if (items[gi]) solved.add(items[gi].uid);
+  });
+  return { done: solved.size, total: track === "math" ? DIFFERENT_MATH : DIFFERENT_CHESS };
 }
 
 function dailyProblem() {
   const all = [];
-  MATH_TOPICS.forEach(t => t.problems.forEach((p, i) => { if (p.type !== "board") all.push({ topicId: t.id, idx: i, p, track: "math", tname: t.name }); }));
+  MATH_TOPICS.forEach(t => t.problems.forEach((p, i) => { if (p.type !== "board" && !p.nofig) all.push({ topicId: t.id, idx: i, p, track: "math", tname: t.name }); }));
   CHESS_MODULES.forEach(m => m.items.forEach((p, i) => { if (p.type === "mc") all.push({ topicId: m.id, idx: i, p, track: "chess", tname: m.name }); }));
   const d = new Date();
   const seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
@@ -1101,8 +1158,6 @@ function showHome() {
         '<div style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">' +
           '<div class="chip" data-tip="Your math rating. It rises when you beat problems and falls when they beat you. A question mark means it is still settling." style="color:var(--blue)"><span class="num">Math ' + (S.mathElo || 800) + ((S.mathEloGames || 0) < 12 ? "?" : "") + '</span></div>' +
           '<div class="chip" data-tip="Your chess rating, from puzzles and drills. A question mark means it is still settling." style="color:var(--purple)"><span class="num">Chess ' + (S.chessElo || 800) + ((S.chessEloGames || 0) < 12 ? "?" : "") + '</span></div>' +
-          (function () { const r = mindRating(); return r.ready
-            ? '<div class="chip" data-tip="Mind Rating: the average of your math and chess ratings." style="color:var(--gold)"><span class="num">Mind ' + r.val + '</span></div>' : ""; })() +
         '</div>' +
       '</div>' +
     '</div>' +
@@ -1116,8 +1171,9 @@ function showHome() {
           : '<span style="color:var(--muted);font-size:13px">locked</span>') +
         '</div>';
     })() +
+    testDraftCardHtml() +
     buildTodayCard() +
-    '<div class="section-label">Your Arenas</div>' +
+    '<div class="section-label">Your arenas</div>' +
     '<div class="trackgrid">' +
       '<div class="track math" id="goMath" role="button" tabindex="0" data-tip="Open the Math Arena: practice by contest or by topic">' +
         '<div class="tico num">Σ</div><div class="torg">North South Foundation</div><h3>Math Arena</h3>' +
@@ -1126,26 +1182,26 @@ function showHome() {
         '<div class="trainrow"><button class="btn gold small" id="trainMath" data-tip="Start ten math problems picked for your rating">Train</button><span class="trainnote">10 problems picked for you</span></div>' +
       '</div>' +
       '<div class="track chess" id="goChess" role="button" tabindex="0" data-tip="Open the Chess Arena: puzzles, drills and full games">' +
-        '<div class="tico num">♞</div><div class="torg">CheckMates</div><h3>Chess Arena</h3>' +
+        '<div class="tico num">' + pieceSvg("N", 34) + '</div><div class="torg">CheckMates</div><h3>Chess Arena</h3>' +
         '<p>' + cs.total.toLocaleString() + ' puzzles, beginner to grandmaster</p>' +
         '<div class="tprog num">' + cs.done + ' / ' + cs.total.toLocaleString() + ' solved</div>' +
         '<div class="trainrow"><button class="btn gold small" id="trainChess" data-tip="Start ten chess puzzles picked for your rating">Train</button><span class="trainnote">10 puzzles picked for you</span></div>' +
       '</div>' +
     '</div>' +
-    '<div class="section-label">Battle Zone</div>' +
+    '<div class="section-label">Battle zone</div>' +
     '<div class="battlegrid">' +
       '<button class="track duel" id="goDuel" data-tip="Race a friend through timed math problems on one device">' +
-        '<div class="tico num">vs</div><div class="torg">Head to Head</div><h3>Math Duel</h3>' +
+        '<div class="tico num">vs</div><div class="torg">Head to head</div><h3>Math Duel</h3>' +
         '<p>Race a friend through timed problems</p>' +
         '<div class="tprog num">' + S.duelsPlayed + ' duels fought</div>' +
       '</button>' +
       '<button class="track match" id="goMatch" data-tip="Play a full chess game, passing the device back and forth">' +
-        '<div class="tico num">♟</div><div class="torg">Over the Board</div><h3>Chess Match</h3>' +
+        '<div class="tico num">' + pieceSvg("P", 34) + '</div><div class="torg">Over the board</div><h3>Chess Match</h3>' +
         '<p>Full two-player chess, pass and play</p>' +
         '<div class="tprog num">' + S.gamesPlayed + ' games finished</div>' +
       '</button>' +
     '</div>' +
-    '<div class="section-label">Trophy Case</div>' +
+    '<div class="section-label">Trophy case</div>' +
     '<div class="card" style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:13px 18px" id="goBadges" data-tip="See every badge, earned or still waiting">' +
       '<b style="flex:1">Badges' + tip("Every badge family has five tiers: Bronze, Silver, Gold, Platinum, Diamond. Keep training to climb them.") + '</b>' +
       '<span class="num" style="font-weight:700">' + earnedUnitCount() + ' / ' + badgeUnitCount() + '</span>' +
@@ -1157,9 +1213,10 @@ function showHome() {
   document.getElementById("trainMath").addEventListener("click", e => { e.stopPropagation(); startTrain("math"); });
   document.getElementById("trainChess").addEventListener("click", e => { e.stopPropagation(); startTrain("chess"); });
   document.getElementById("goDuel").addEventListener("click", showDuelSetup);
-  document.getElementById("goMatch").addEventListener("click", startChessMatch);
+  document.getElementById("goMatch").addEventListener("click", openChessMatch);
   document.getElementById("goBadges").addEventListener("click", showBadges);
   bindTodayCard();
+  bindTestDraftCard(showHome);
   const hv = document.getElementById("heroAv");
   if (hv) { hv.addEventListener("click", showStudio); hv.setAttribute("data-tip", "Tap to visit the Avatar Studio"); }
   if (typeof consumeDeepLink === "function" && consumeDeepLink()) return;   // a shared link opens from here
@@ -1175,7 +1232,7 @@ function showTrack(track) {
   const games = (track === "math" ? S.mathEloGames : S.chessEloGames) || 0;
   setScreen(
     '<div class="card" style="padding:14px 18px">' +
-      '<div style="font-size:10.5px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold)">' + head.org + '</div>' +
+      '<div style="font-size:12.5px;color:var(--muted)">' + head.org + '</div>' +
       '<h1 class="title" style="font-size:21px">' + head.name + tip(head.sub) + '</h1>' +
     '</div>' +
     '<div class="card" style="padding:13px 18px;display:flex;align-items:center;gap:12px">' +
@@ -1269,7 +1326,7 @@ function startQuiz(topicId) {
   const items = topicItems(topicId);
   const p = prog(topicId);
   let pool = [];
-  items.forEach((it, gi) => { if (!p.correct[gi]) pool.push({ item: it, gi }); });
+  items.forEach((it, gi) => { if (!p.correct[gi] && !it.nofig) pool.push({ item: it, gi }); });
   let replayAll = false;
   if (!pool.length) {
     replayAll = true;
@@ -1314,7 +1371,7 @@ function trainPool(track, includeSolved) {
     const items = track === "math" ? t.problems : t.items;
     const p = prog(t.id);
     items.forEach((it, gi) => {
-      if (!includeSolved && p.correct[gi]) return;
+      if ((!includeSolved && p.correct[gi]) || it.nofig) return;
       if (it.uid) { if (seen[it.uid]) return; seen[it.uid] = 1; }
       pool.push({ item: it, gi, tid: t.id, track });
     });
@@ -1355,6 +1412,7 @@ function startReview() {
 }
 
 function startDaily() {
+  if (S.dailyDoneOn === todayStr()) { toast("i", "You have played today's challenge. A new one arrives tomorrow."); return; }
   const d = dailyProblem();
   if (!d) { toast("★", "Incredible. You have solved everything; no daily left to give."); return; }
   Q = {
@@ -1385,6 +1443,18 @@ function hideRetryBar() {
   if (fb && fb.classList.contains("retry")) { fb.className = "feedback"; fb.innerHTML = ""; }
 }
 
+/* a line under the answer box: a nudge, not a wrong answer */
+function showAnswerNote(text) {
+  let el = document.getElementById("numNote");
+  if (!el) {
+    const row = document.querySelector(".numrow");
+    if (!row || !text) return;
+    el = document.createElement("div");
+    el.id = "numNote"; el.className = "numnote"; el.setAttribute("role", "status");
+    row.insertAdjacentElement("afterend", el);
+  }
+  el.textContent = text;
+}
 function renderQuestion(withLesson) {
   const entry = Q.entries[Q.i];
   const item = entry.item;
@@ -1473,6 +1543,9 @@ function renderQuestion(withLesson) {
       const inp = document.getElementById("numAns");
       const v = inp.value.trim();
       if (v === "" || inp.disabled) return;
+      const note = typedAnswerNote(v, item.answer);
+      if (note) { showAnswerNote(note); inp.select(); return; }
+      showAnswerNote("");
       lock(true);
       if (numGood(item, v)) { grade(true, item); return; }
       if (Q.tries === 0) {
@@ -1581,13 +1654,13 @@ function grade(good, item, extra) {
     if (Q.luckyI != null && Q.i === Q.luckyI && !Q.isReview && !Q.isAssignment && !Q.isChallenge) {
       const lb = 5 + Math.floor(Math.random() * 11);
       earnCoins(lb);
-      floatUp("\u2726 Lucky problem! +" + lb + " coins", "var(--teal)", 700);
+      floatUp("Lucky problem: +" + lb + " coins", "var(--teal)", 700);
     }
     Q.correctThisRun++;
     Q.xpThisRun += xp;
     awardXP(xp);
     fb.className = "feedback good show";
-    fb.innerHTML = '<div class="fb-title">' + (secondTry ? "Second try, you got it!" : praise()) + ' <span class="xpgain num">+' + xp + ' XP</span>' + ratingHtml +
+    fb.innerHTML = '<div class="fb-title">' + (secondTry ? "Second try, you got it." : praise()) + ' <span class="xpgain num">+' + xp + ' XP</span>' + ratingHtml +
       (S.combo >= 3 ? ' <span style="color:var(--orange)" class="num">×' + S.combo + ' streak</span>' : '') + '</div>' + fmt(item, item.sol);
     Sfx.correct();
     confetti(8);
@@ -1596,7 +1669,8 @@ function grade(good, item, extra) {
   } else {
     S.combo = 0;
     Q.missRun = (Q.missRun || 0) + 1;   // flow governor: two in a row triggers easier picks
-    if (!Q.isDaily) { prog(Q.topicId).attempted[gi] = true; }
+    prog(Q.topicId).attempted[gi] = true;
+    if (Q.isDaily) S.dailyDoneOn = todayStr();   // one go a day: the solution has just been shown
     // this problem returns (or returns again) tomorrow in Smart Review
     reviewAdd(item, Q.topicId, gi, Q.track);
     fb.className = "feedback bad show";
@@ -1615,7 +1689,7 @@ function grade(good, item, extra) {
   fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-const PRAISES = ["Brilliant!", "Nailed it!", "Outstanding!", "You're on fire!", "Genius move!", "Crushed it!", "Superb!", "Exactly right!"];
+const PRAISES = ["Correct.", "That is it.", "Exactly right.", "Well worked.", "Clean solve.", "You have it.", "Right on."];
 function praise() { return PRAISES[Math.floor(Math.random() * PRAISES.length)]; }
 
 function nextQuestion() {
@@ -1700,6 +1774,7 @@ function redrawPuzzle() {
   });
 }
 /* a wrong attempt: animate it, rewind, then either offer a second chance or replay the solution */
+function promoOf(m) { return (m[2] || "q").toUpperCase(); }
 function puzzleWrong(selIdx, i, legal, failMsg) {
   const boardEl = document.getElementById("board");
   const piece = BP.st.b[selIdx];
@@ -1747,7 +1822,7 @@ function replaySolution(failMsg) {
   const moves = [];
   const sim0 = Engine.parse(fenOf(BP.st));
   if (item.kind === "line") {
-    for (let k = BP.lineIdx; k < item.line.length; k++) moves.push([sqIdx(item.line[k][0]), sqIdx(item.line[k][1])]);
+    for (let k = BP.lineIdx; k < item.line.length; k++) moves.push([sqIdx(item.line[k][0]), sqIdx(item.line[k][1]), promoOf(item.line[k])]);
   } else if (item.kind === "mate1" || (item.kind === "mate2" && BP.phase === 2)) {
     const m = findMateMoveFrom(sim0);
     if (m) moves.push([m.from, m.to]);
@@ -1784,13 +1859,13 @@ function replaySolution(failMsg) {
     const bEl = document.getElementById("board");
     if (!bEl) { BP.busy = false; return; }          // player moved on to the next question
     if (idx >= moves.length) { BP.busy = false; return; }
-    const [fi, ti] = moves[idx];
+    const [fi, ti, pp] = moves[idx];
     const mv = Engine.legalFrom(BP.st, fi).find(m => m.to === ti);
     const pc = BP.st.b[fi];
     if (!pc || !mv) { idx++; step(); return; }
     animateMove(bEl, fi, ti, pc, () => {
       if (BP !== myBP) return;
-      BP.st = Engine.make(BP.st, mv, "Q");
+      BP.st = Engine.make(BP.st, mv, pp || "Q");
       BP.last = [fi, ti];
       redrawPuzzle();
       idx++;
@@ -1825,7 +1900,9 @@ function tapPuzzle(i) {
   const piece = BP.st.b[BP.sel];
   const selIdx = BP.sel;
   BP.sel = null;
-  const nx = Engine.make(BP.st, legal, "Q");
+  const want = kind === "line" && legal.promo && item.line[BP.lineIdx][1] === to ? promoOf(item.line[BP.lineIdx]) : "Q";
+  const nx = Engine.make(BP.st, legal, want);
+  if (legal.promo && want !== "Q") toast("i", "The pawn becomes a " + PIECE_NAMES[want.toLowerCase()] + " here, not a queen.");
 
   if (kind === "line") {
     const line = item.line;
@@ -1845,7 +1922,7 @@ function tapPuzzle(i) {
       BP.done = true;
       animateMove(boardEl, selIdx, i, piece, () => {
         BP.st = nx; BP.last = [selIdx, i]; redrawPuzzle();
-        if (matesNow) setTimeout(() => toast("♚", "Checkmate. Calculated to the end."), 300);
+        if (matesNow) setTimeout(() => toast(pieceSvg("K", 22), "Checkmate. Calculated to the end."), 300);
         grade(true, item);
       });
       return;
@@ -1860,7 +1937,7 @@ function tapPuzzle(i) {
       const rPiece = BP.st.b[rf];
       setTimeout(() => {
         animateMove(document.getElementById("board"), rf, rt, rPiece, () => {
-          BP.st = Engine.make(BP.st, rMove || { from: rf, to: rt }, "Q");
+          BP.st = Engine.make(BP.st, rMove || { from: rf, to: rt }, promoOf(reply));
           BP.last = [rf, rt];
           BP.lineIdx += 2;
           BP.busy = false;
@@ -1880,7 +1957,7 @@ function tapPuzzle(i) {
       BP.done = true;
       animateMove(boardEl, selIdx, i, piece, () => {
         BP.st = nx; BP.last = [selIdx, i]; redrawPuzzle();
-        setTimeout(() => toast("♚", "Checkmate. Beautifully done."), 300);
+        setTimeout(() => toast(pieceSvg("K", 22), "Checkmate. Beautifully done."), 300);
         grade(true, item);
       });
     } else {
@@ -1928,7 +2005,7 @@ function tapPuzzle(i) {
       BP.done = true;
       animateMove(boardEl, selIdx, i, piece, () => {
         BP.st = nx; BP.last = [selIdx, i]; redrawPuzzle();
-        setTimeout(() => toast("♚", "Checkmate. A perfect two-move combination."), 300);
+        setTimeout(() => toast(pieceSvg("K", 22), "Checkmate. A perfect two-move combination."), 300);
         grade(true, item);
       });
     } else {
@@ -1944,7 +2021,7 @@ function tapPuzzle(i) {
     BP.done = true;
     animateMove(boardEl, selIdx, i, piece, () => {
       BP.st = nx; BP.last = [selIdx, i]; redrawPuzzle();
-      if (item.mate || Engine.status(nx) === "checkmate") setTimeout(() => toast("♚", "Checkmate. Beautifully done."), 300);
+      if (item.mate || Engine.status(nx) === "checkmate") setTimeout(() => toast(pieceSvg("K", 22), "Checkmate. Beautifully done."), 300);
       grade(true, item);
     });
   } else {
@@ -1976,13 +2053,43 @@ function fmtClock(ms) {
   return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(ss).padStart(2, "0");
 }
 
+/* An unfinished test is kept in S.testDraft, so closing the app does not lose it.
+   The clock is a finishing time, not a countdown: it runs on, as it would in the room. */
+function saveTest() {
+  S.testDraft = T && !T.done
+    ? { tid: T.topicId, name: T.contest.name, i: T.i, endsAt: T.endsAt, ans: T.entries.map(e => e.ans), mark: T.entries.map(e => (e.mark ? 1 : 0)) }
+    : null;
+  save();
+}
+function testDraft() {
+  const d = S.testDraft;
+  if (!d) return null;
+  const contest = ((window.CONTESTS && CONTESTS[d.tid]) || []).find(c => c.name === d.name);
+  if (!contest || !Array.isArray(d.ans) || d.ans.length !== contest.probs.length) { S.testDraft = null; save(); return null; }
+  return { d, contest, answered: d.ans.filter(x => x != null).length, total: d.ans.length, left: d.endsAt - Date.now() };
+}
+function testDraftCardHtml() {
+  const t = testDraft();
+  if (!t) return "";
+  const over = t.left <= 0;
+  return '<div class="card draftcard"><div style="flex:1;min-width:0"><b>' + esc(t.contest.name) + (over ? ": time is up" : " in progress") + '</b>' +
+    '<div class="sub" style="font-size:12.5px">' + t.answered + ' of ' + t.total + ' answered' + (over ? "" : ", " + Math.max(1, Math.ceil(t.left / 60000)) + " minutes left") + '</div></div>' +
+    (over ? "" : '<button class="btn ghost small" id="draftDrop">Discard</button>') +
+    '<button class="btn gold small" id="draftGo">' + (over ? "See my score" : "Continue") + '</button></div>';
+}
+function bindTestDraftCard(after) {
+  const go = document.getElementById("draftGo"), drop = document.getElementById("draftDrop");
+  if (go) go.addEventListener("click", resumeTest);
+  if (drop) drop.addEventListener("click", () => askConfirm("Discard this test?", "The answers you have given so far are thrown away and nothing is scored.", "Discard", () => { S.testDraft = null; T = null; save(); after(); }));
+}
 function showTestPicker(topicId) {
-  const list = (window.CONTESTS && CONTESTS[topicId]) || [];
   const src = topicSrc(topicId);
+  const list = (window.CONTESTS && CONTESTS[topicId]) || [];
   setScreen(
     '<div class="backrow"><button class="btn ghost small" id="backBtn">← Back</button>' +
-    '<div><h1 class="title" style="font-size:21px">Practice Tests' + tip("Answers are revealed only at the end, exactly like the real contest, and scoring follows the official rules. Practice tests do not change your rating.") + '</h1>' +
-    '<p class="sub">' + esc(src.name) + ': take a full past contest under the official time limit.</p></div></div>' +
+    '<div><h1 class="title" style="font-size:21px">Practice tests</h1>' +
+    '<p class="sub">' + esc(src.name) + ': a full past contest under the real time limit.</p></div></div>' +
+    testDraftCardHtml() +
     list.map((c, k) => {
       const best = (S.testBest || {})[c.name];
       return '<button class="contestbtn" data-k="' + k + '">' +
@@ -1993,16 +2100,24 @@ function showTestPicker(topicId) {
     }).join("")
   );
   document.getElementById("backBtn").addEventListener("click", () => showSets(topicId));
-  document.querySelectorAll(".contestbtn").forEach(b => b.addEventListener("click", () => startTest(topicId, list[+b.dataset.k])));
+  bindTestDraftCard(() => showTestPicker(topicId));
+  document.querySelectorAll(".contestbtn").forEach(b => b.addEventListener("click", () => {
+    const contest = list[+b.dataset.k], t = testDraft();
+    if (t && t.left > 0) askConfirm("Start a new test?", "Your unfinished " + esc(t.contest.name) + " will be thrown away.", "Start new", () => startTest(topicId, contest));
+    else startTest(topicId, contest);
+  }));
 }
 
-function startTest(topicId, contest) {
+function openTest(topicId, contest, draft) {
   const items = topicItems(topicId);
   T = {
-    topicId, contest, i: 0, done: false,
-    entries: contest.probs.map(pr => ({ item: items[pr.gi], gi: pr.gi, n: pr.n, ans: null })),
-    endsAt: Date.now() + contest.minutes * 60000
+    topicId, contest, i: draft ? Math.min(draft.i || 0, contest.probs.length - 1) : 0, done: false,
+    entries: contest.probs.map((pr, k) => ({ item: items[pr.gi], gi: pr.gi, n: pr.n, ans: draft ? draft.ans[k] : null, mark: !!(draft && draft.mark && draft.mark[k]) })),
+    endsAt: draft ? draft.endsAt : Date.now() + contest.minutes * 60000
   };
+  stopTestTimer();
+}
+function runTestClock() {
   stopTestTimer();
   testTimer = setInterval(() => {
     if (!T || T.done) { stopTestTimer(); return; }
@@ -2011,74 +2126,114 @@ function startTest(topicId, contest) {
     if (left <= 0) { toast("!", "Time is up. Scoring your test."); finishTest(true); return; }
     if (el) { el.textContent = fmtClock(left); el.classList.toggle("low", left < 5 * 60000); }
   }, 500);
-  renderTestQ();
+}
+function startTest(topicId, contest) {
+  openTest(topicId, contest, null);
+  saveTest(); runTestClock(); renderTestQ();
+}
+function resumeTest() {
+  const t = testDraft();
+  if (!t) { showHome(); return; }
+  openTest(t.d.tid, t.contest, t.d);
+  if (t.left <= 0) { finishTest(true); return; }
+  runTestClock(); renderTestQ();
 }
 
 function renderTestQ() {
   const e = T.entries[T.i];
   const item = e.item;
   const isMC = item.type === "mc";
-  let inner = '<div class="qtext">' + fmt(item, item.q) + '</div>';
+  const last = T.i === T.entries.length - 1;
+  let inner = '<div class="qtext">' + fmt(item, item.q) + '</div>' +
+    (item.nofig ? '<p class="sub" style="margin-top:8px">The original came with a picture that is missing here. Leave it blank if you need the picture.</p>' : '');
   if (isMC) {
-    inner += '<div class="choices' + (item.choices.length === 5 ? " five" : "") + '">' +
-      item.choices.map((c, ci) => '<button class="choice" data-ci="' + ci + '">' + esc(c) + '</button>').join("") + '</div>';
+    inner += '<div class="choices' + (item.choices.length === 5 ? " five" : "") + '" role="group" aria-label="Answer choices">' +
+      item.choices.map((c, ci) => { const on = e.ans === "ABCDE"[ci]; return '<button class="choice' + (on ? " picked" : "") + '" data-ci="' + ci + '" aria-pressed="' + on + '">' + esc(c) + '</button>'; }).join("") + '</div>';
   } else {
-    inner += '<div class="numrow"><input class="numinput" id="numAns" inputmode="numeric" pattern="[0-9]*" placeholder="Integer from 0 to 999" autocomplete="off">' +
-      '<button class="btn" id="numGo">Submit →</button></div>';
+    inner += '<div class="numrow"><input class="numinput" id="numAns" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Integer from 0 to 999" autocomplete="off" value="' + esc(e.ans == null ? "" : e.ans) + '"></div>';
   }
   setScreen(
     '<div class="quizhead">' +
-      '<button class="btn ghost small" id="quitBtn">✕</button>' +
-      '<div class="qprogress"><div style="width:' + Math.round((T.i / T.entries.length) * 100) + '%"></div></div>' +
-      '<span class="testtimer" id="testClock">' + fmtClock(T.endsAt - Date.now()) + '</span>' +
-      '<div class="qcount">' + (T.i + 1) + '/' + T.entries.length + '</div>' +
+      '<button class="btn ghost small" id="quitBtn" aria-label="Leave the test">✕</button>' +
+      '<b class="testname">' + esc(T.contest.name) + '</b>' +
+      '<span class="testtimer" id="testClock" aria-label="Time left">' + fmtClock(T.endsAt - Date.now()) + '</span>' +
     '</div>' +
-    '<div class="lessonbox" style="border-left-color:var(--gold);padding:9px 14px"><b>' + esc(T.contest.name) + '</b>, Problem ' + e.n + tip("Answers are checked only when the test ends, exactly like the real contest.") + '</div>' +
+    '<div class="probmeta"><span>Problem <b class="num">' + e.n + '</b></span><span id="testCount"></span></div>' +
     '<div class="card question-card">' + inner + '</div>' +
-    '<div class="quizfoot" style="justify-content:space-between">' +
-      '<button class="btn ghost" id="blankBtn">Leave Blank →</button>' +
-      '<span class="sub" style="align-self:center">' + (T.entries.length - T.i - 1) + ' after this one</span>' +
-    '</div>'
+    '<div class="testfoot">' +
+      '<button class="btn ghost" id="testPrev"' + (T.i === 0 ? " disabled" : "") + '>← Back</button>' +
+      '<button class="btn ghost" id="testMark" aria-pressed="' + !!e.mark + '">' + (e.mark ? "Marked" : "Mark for later") + '</button>' +
+      '<button class="btn' + (last ? " gold" : "") + '" id="' + (last ? "testFinish" : "testNext") + '">' + (last ? "Finish" : "Next →") + '</button>' +
+    '</div>' +
+    '<div class="testgrid" id="testGrid" role="group" aria-label="All questions"></div>' +
+    '<p class="sub testnote">Tap a number to jump to it. You can change any answer until you finish.' + (last ? "" : ' <button class="linkbtn" id="testFinish">Finish early</button>') + '</p>'
   );
-  document.getElementById("quitBtn").addEventListener("click", () => {
-    askConfirm("End this practice test?", "If you leave now the test will not be scored.", "Leave Test", () => {
+  drawTestGrid();
+  document.getElementById("quitBtn").addEventListener("click", () =>
+    askConfirm("Leave the test?", "Your answers are saved, but the clock keeps running. Continue from the home screen before time runs out.", "Leave", () => {
       const tid = T.topicId;
-      stopTestTimer(); T = null;
+      saveTest(); stopTestTimer(); T = null;
       showTestPicker(tid);
-    }, "Keep Going");
+    }, "Keep going"));
+  document.getElementById("testPrev").addEventListener("click", () => goTest(T.i - 1));
+  const nx = document.getElementById("testNext");
+  if (nx) nx.addEventListener("click", advanceTest);
+  document.getElementById("testFinish").addEventListener("click", askFinishTest);
+  document.getElementById("testMark").addEventListener("click", ev => {
+    e.mark = !e.mark; saveTest(); drawTestGrid();
+    ev.currentTarget.textContent = e.mark ? "Marked" : "Mark for later";
+    ev.currentTarget.setAttribute("aria-pressed", String(!!e.mark));
   });
-  document.getElementById("blankBtn").addEventListener("click", () => { e.ans = null; advanceTest(); });
   if (isMC) {
-    document.querySelectorAll(".choice").forEach(b => b.addEventListener("click", () => {
-      document.querySelectorAll(".choice").forEach(x => x.disabled = true);
-      b.classList.add("correct");
-      e.ans = "ABCDE"[+b.dataset.ci];
-      Sfx.click();
-      setTimeout(advanceTest, 220);
+    document.querySelectorAll(".choice").forEach(b => b.addEventListener("click", ev => {
+      const letter = "ABCDE"[+b.dataset.ci];
+      e.ans = e.ans === letter ? null : letter;   // tapping it again clears it
+      document.querySelectorAll(".choice").forEach(x => { const on = e.ans === "ABCDE"[+x.dataset.ci]; x.classList.toggle("picked", on); x.setAttribute("aria-pressed", String(on)); });
+      if (ev.detail) b.blur();   // after a mouse or finger tap, Enter should mean Next
+      Sfx.click(); saveTest(); drawTestGrid();
     }));
   } else {
-    const go = () => {
-      const v = document.getElementById("numAns").value.trim();
-      e.ans = v === "" ? null : v;
-      Sfx.click();
-      advanceTest();
-    };
-    document.getElementById("numGo").addEventListener("click", go);
-    document.getElementById("numAns").addEventListener("keydown", ev => { if (ev.key === "Enter") go(); });
-    document.getElementById("numAns").focus();
+    const inp = document.getElementById("numAns");
+    inp.addEventListener("input", () => {
+      inp.value = inp.value.replace(/[^0-9]/g, "");
+      e.ans = inp.value === "" ? null : inp.value;
+      saveTest(); drawTestGrid();
+    });
+    inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); if (last) askFinishTest(); else advanceTest(); } });
+    inp.focus();
   }
+}
+function drawTestGrid() {
+  const g = document.getElementById("testGrid"), c = document.getElementById("testCount");
+  if (c) c.textContent = T.entries.filter(e => e.ans != null).length + " of " + T.entries.length + " answered";
+  if (!g) return;
+  g.innerHTML = T.entries.map((e, k) => '<button class="testcell' + (e.ans != null ? " done" : "") + (k === T.i ? " here" : "") + (e.mark ? " marked" : "") + '" data-k="' + k + '"' +
+    (k === T.i ? ' aria-current="true"' : "") + ' aria-label="Question ' + e.n + (e.ans != null ? ", answered" : ", blank") + (e.mark ? ", marked for later" : "") + '">' + e.n + '</button>').join("");
+  g.querySelectorAll(".testcell").forEach(b => b.addEventListener("click", () => goTest(+b.dataset.k)));
+}
+function goTest(k) {
+  if (!T || T.done || k < 0 || k >= T.entries.length) return;
+  T.i = k; saveTest(); renderTestQ();
 }
 function advanceTest() {
   if (!T || T.done) return;
-  T.i++;
-  if (T.i >= T.entries.length) finishTest(false);
-  else renderTestQ();
+  if (T.i >= T.entries.length - 1) { askFinishTest(); return; }
+  goTest(T.i + 1);
+}
+function askFinishTest() {
+  const blank = T.entries.filter(e => e.ans == null).length, marked = T.entries.filter(e => e.mark).length;
+  const hs = T.topicId === "amc10" || T.topicId === "amc12";
+  const bits = [];
+  if (blank) bits.push(blank + (blank === 1 ? " question is" : " questions are") + " blank" + (hs ? " (a blank is worth 1.5 points, a wrong answer 0)" : "") + ".");
+  if (marked) bits.push(marked + (marked === 1 ? " is" : " are") + " still marked for later.");
+  askConfirm("Finish the test?", (bits.length ? bits.join(" ") + " " : "Every question is answered. ") + "After this you cannot change anything.", "Finish and score", () => finishTest(false), "Keep working");
 }
 
 function finishTest(expired) {
   if (!T || T.done) return;
   T.done = true;
   stopTestTimer();
+  S.testDraft = null;
   const kind = T.topicId;
   let correct = 0, wrong = 0, blank = 0;
   const p = prog(T.topicId);
@@ -2118,7 +2273,7 @@ function finishTest(expired) {
   const xp = correct * (kind === "aime" ? 12 : 5) + (blank + wrong === 0 && correct > 0 ? 25 : 0);
   const full = T.entries.length === T.contest.expected;
   let remark = "";
-  if (isAmcHS && full && scoreVal >= 100) remark = "A score like this has historically qualified students for the AIME. Outstanding work.";
+  if (isAmcHS && full && scoreVal >= (kind === "amc10" ? 120 : 100)) remark = "In most years a score like this has qualified for the AIME. Outstanding work.";
   else if (kind === "amc8" && correct >= Math.round(T.entries.length * 0.8)) remark = "That is an honor-roll level performance.";
   else if (kind === "aime" && correct >= 10) remark = "Double digits on an AIME is olympiad-qualifying territory.";
   const pctOk = T.entries.length ? correct / T.entries.length : 0;
@@ -2135,8 +2290,8 @@ function finishTest(expired) {
     '<div class="card results">' +
       '<h2 style="margin-top:6px">' + esc(T.contest.name) + '</h2>' +
       (isPB ? '<div class="pbbanner">★ New personal best on this contest! +25 coins</div>' : '') +
-      '<div class="score">' + (expired ? "Time expired. " : "") + 'Official score: <b class="num" style="color:' + markCol + ';font-size:22px">' + scoreStr + '</b>' +
-        (isAmcHS ? '<div style="font-size:12px;color:var(--muted);margin-top:4px">6 points per correct answer, 1.5 per blank, 0 per wrong answer</div>' : '') + '</div>' +
+      '<div class="score">' + (expired ? "Time ran out. " : "") + 'Score: <b class="num" style="color:' + markCol + ';font-size:22px">' + scoreStr + '</b>' +
+        (isAmcHS ? '<div style="font-size:12px;color:var(--muted);margin-top:4px">Scored by today\'s rules: 6 points for a right answer, 1.5 for a blank, 0 for a wrong one</div>' : '') + '</div>' +
       (remark ? '<div class="lessonbox" style="text-align:left;margin-top:12px">' + remark + '</div>' : '') +
       '<div class="rewards">' +
         '<div class="reward"><div class="rv" style="color:var(--green)">' + correct + '</div><div class="rl">correct</div></div>' +
@@ -2183,7 +2338,7 @@ function reshowTestResults() {
   setScreen(
     '<div class="card results">' +
       '<h2>' + esc(T.contest.name) + '</h2>' +
-      '<div class="score">Official score: <b style="color:var(--gold)">' + scoreStr + '</b></div>' +
+      '<div class="score">Score: <b style="color:var(--gold)">' + scoreStr + '</b></div>' +
       '<div class="rewards">' +
         '<div class="reward"><div class="rv" style="color:var(--green)">' + correct + '</div><div class="rl">correct</div></div>' +
         '<div class="reward"><div class="rv" style="color:var(--red)">' + wrong + '</div><div class="rl">wrong</div></div>' +
@@ -2223,10 +2378,10 @@ function showBattle() {
     '<h1 class="title">Battle Zone</h1>' +
     '<p class="sub">Play head to head on one device.</p>' +
     '<div class="battlegrid" style="margin-top:16px">' +
-      '<button class="track duel" id="goDuel" data-tip="Race a friend through timed math problems on one device"><div class="tico num">vs</div><div class="torg">Head to Head</div><h3>Math Duel</h3>' +
+      '<button class="track duel" id="goDuel" data-tip="Race a friend through timed math problems on one device"><div class="tico num">vs</div><div class="torg">Head to head</div><h3>Math Duel</h3>' +
       '<p>Both players race the clock on problems of equal difficulty.</p>' +
       '<div class="tprog num">' + S.duelsPlayed + ' fought · ' + S.duelWins + ' won by ' + esc(S.name) + '</div></button>' +
-      '<button class="track match" id="goMatch" data-tip="Play a full chess game, passing the device back and forth"><div class="tico num">♟</div><div class="torg">Over the Board</div><h3>Chess Match</h3>' +
+      '<button class="track match" id="goMatch" data-tip="Play a full chess game, passing the device back and forth"><div class="tico num">' + pieceSvg("P", 34) + '</div><div class="torg">Over the board</div><h3>Chess Match</h3>' +
       '<p>Complete chess with every rule, including castling and en passant.</p>' +
       '<div class="tprog num">' + S.gamesPlayed + ' games finished</div></button>' +
     '</div>' +
@@ -2244,13 +2399,13 @@ function showBattle() {
   document.getElementById("goLb").addEventListener("click", showLeaderboard);
   document.getElementById("goChal").addEventListener("click", showChallengeHub);
   document.getElementById("goDuel").addEventListener("click", showDuelSetup);
-  document.getElementById("goMatch").addEventListener("click", startChessMatch);
+  document.getElementById("goMatch").addEventListener("click", openChessMatch);
 }
 
 function showDuelSetup() {
   renderTopbar(); setNav("battle");
   setScreen(
-    '<div class="backrow"><button class="btn ghost small" id="backBtn">← Back</button><h1 class="title" style="font-size:22px">🧮 Math Duel</h1></div>' +
+    '<div class="backrow"><button class="btn ghost small" id="backBtn">← Back</button><h1 class="title" style="font-size:22px">Math Duel</h1></div>' +
     '<div class="card duelsetup">' +
       '<label>Player 1</label><input type="text" id="p1name" maxlength="14" value="' + esc(S.name) + '">' +
       '<label>Player 2</label><input type="text" id="p2name" maxlength="14" placeholder="Challenger" value="Challenger">' +
@@ -2288,7 +2443,7 @@ function showDuelSetup() {
 function duelPool(diff) {
   const pool = [];
   MATH_TOPICS.forEach(t => t.problems.forEach((p, i) => {
-    if (p.type !== "board" && p.diff === diff) pool.push({ p, key: t.id + ":" + i });
+    if (p.type !== "board" && !p.nofig && p.diff === diff) pool.push({ p, key: t.id + ":" + i });
   }));
   // never re-ask: filter out problems used in previous duels
   let fresh = pool.filter(e => !S.duelUsed[e.key]);
@@ -2311,7 +2466,7 @@ function duelInterstitial() {
     '<div class="card passcard">' +
       '' +
       '<h2>Pass to ' + esc(D.players[D.turn]) + '!</h2>' +
-      '<p class="sub">Round ' + (D.round + 1) + ' of ' + D.rounds + ' · ' + D.secs + ' seconds on the clock<br>No peeking, ' + esc(D.players[1 - D.turn]) + '! 👀</p>' +
+      '<p class="sub">Round ' + (D.round + 1) + ' of ' + D.rounds + ' · ' + D.secs + ' seconds on the clock<br>No peeking, ' + esc(D.players[1 - D.turn]) + '.</p>' +
       '<div style="margin-top:22px"><button class="btn gold" id="readyBtn" style="font-size:16px;padding:13px 32px">I\'m Ready!</button></div>' +
     '</div>' + duelScoreboardHtml()
   );
@@ -2399,6 +2554,9 @@ function duelQuestion() {
     const go = () => {
       const v = document.getElementById("numAns").value.trim();
       if (v === "") return;
+      const note = typedAnswerNote(v, item.answer);
+      if (note) { showAnswerNote(note); return; }
+      showAnswerNote("");
       finish(numGood(item, v), false);
     };
     document.getElementById("numGo").addEventListener("click", go);
@@ -2424,7 +2582,7 @@ function duelResults() {
   setScreen(
     '<div class="card results">' +
       '' +
-      '<h2>' + (tie ? "It's a TIE!" : esc(D.players[wIdx]) + " WINS!") + '</h2>' +
+      '<h2>' + (tie ? "It is a tie" : esc(D.players[wIdx]) + " wins") + '</h2>' +
       '<div class="score">' + esc(D.players[0]) + ' ' + D.scores[0] + ' – ' + D.scores[1] + ' ' + esc(D.players[1]) + '</div>' +
       '<div class="rewards">' +
         '<div class="reward"><div class="rv">+25</div><div class="rl">XP for battling</div></div>' +
@@ -2443,6 +2601,11 @@ function duelResults() {
 /* ================= CHESS MATCH (2P pass & play) ================= */
 let CM = null;
 const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+/* leaving a game does not end it: coming back finds the board as it was */
+function openChessMatch() {
+  if (CM && !CM.over && CM.moves > 0) { renderTopbar(); setNav("battle"); CM.sel = null; CM.animating = false; renderMatch(); }
+  else startChessMatch();
+}
 function startChessMatch() {
   renderTopbar(); setNav("battle");
   CM = { st: Engine.parse(START_FEN), sel: null, last: null, caps: { w: [], b: [] }, moves: 0, over: false, animating: false };
@@ -2453,7 +2616,7 @@ function matchStatusText() {
   const stat = Engine.status(st);
   const side = st.turn === "w" ? "White" : "Black";
   const other = st.turn === "w" ? "Black" : "White";
-  if (stat === "checkmate") return { text: "Checkmate. " + other + " wins!", over: true, winner: other };
+  if (stat === "checkmate") return { text: "Checkmate. " + other + " wins.", over: true, winner: other };
   if (stat === "stalemate") return { text: "Stalemate. The game is a draw.", over: true };
   if (stat === "insufficient") return { text: "Draw. Not enough material to mate.", over: true };
   if (stat === "fifty") return { text: "Draw by the fifty move rule.", over: true };
@@ -2468,7 +2631,7 @@ function renderMatch() {
     if (info.winner) S.gamesWon++;
     awardXP(40);
     save(); checkBadges();
-    setTimeout(() => { toast("♚", info.text); confetti(50); }, 350);
+    setTimeout(() => { toast(pieceSvg("K", 22), info.text); confetti(50); }, 350);
   }
   setScreen(
     '<div class="matchhead">' +
@@ -2476,13 +2639,16 @@ function renderMatch() {
       '<span class="turnbadge" id="statusBadge">' + info.text + '</span>' +
       '<button class="btn ghost small" id="newBtn">New game</button>' +
     '</div>' +
-    '<div class="capbar" id="capB">' + CM.caps.b.map(p => '<span class="cw">' + GLYPHS[p] + '</span>').join("") + '</div>' +
+    '<div class="capbar" id="capB">' + CM.caps.b.map(p => '<span class="cw">' + pieceSvg(p, 24) + '</span>').join("") + '</div>' +
     '<div class="boardwrap"><div class="board" id="board"></div></div>' +
-    '<div class="capbar" id="capW">' + CM.caps.w.map(p => '<span class="cb">' + GLYPHS[p] + '</span>').join("") + '</div>' +
+    '<div class="capbar" id="capW">' + CM.caps.w.map(p => '<span class="cb">' + pieceSvg(p, 24) + '</span>').join("") + '</div>' +
     '<div class="movelog" id="movelog">' + (CM.moves === 0 ? "Moves will appear here. Pawns auto-promote to queens." : CM.log || "") + '</div>'
   );
   document.getElementById("backBtn").addEventListener("click", showBattle);
-  document.getElementById("newBtn").addEventListener("click", startChessMatch);
+  document.getElementById("newBtn").addEventListener("click", () => {
+    if (CM.over || !CM.moves) startChessMatch();
+    else askConfirm("Start a new game?", "The game on the board will be cleared.", "New game", startChessMatch, "Keep playing");
+  });
   redrawMatchBoard();
 }
 function redrawMatchBoard() {
@@ -2540,7 +2706,7 @@ function selfEntry() {
     name: (S.name || "Player").replace(/\|/g, " ").slice(0, 20),
     xp: S.xp || 0, m: S.mathElo || 800, c: S.chessElo || 800,
     mg: S.mathEloGames || 0, cg: S.chessEloGames || 0,
-    st: S.streak || 0, bd: earnedUnitCount(), ct: S.correctTotal || 0, ts: todayStr(),
+    st: streakNow(), bd: earnedUnitCount(), ct: S.correctTotal || 0, ts: todayStr(),
     da: S.daysActive || 0, sx: (S.season && S.season.xp) || 0
   };
 }
@@ -2702,7 +2868,7 @@ function showLeaderboard() {
   });
   document.getElementById("parseCodes").addEventListener("click", () => {
     const raw = document.getElementById("codeInput").value;
-    const found = raw.match(/MM1-[A-Za-z0-9+/=]+-[a-z0-9]{4}/g) || [];
+    const found = plainCodes(raw).match(/MM1-[A-Za-z0-9+/=]+-[a-z0-9]{4}/g) || [];
     let added = 0, bad = 0;
     for (const c of found) {
       const e = parseClassCode(c);
@@ -2809,7 +2975,7 @@ function showBadges() {
     '<div style="flex:1"><h1 class="title">Trophy Case</h1>' +
     '<p class="sub">' + earnedUnitCount() + ' of ' + badgeUnitCount() + ' badges collected.' + tip("Each family climbs Bronze, Silver, Gold, Platinum, then Diamond. Every tier pays out coins, and Gold tiers and above also drop a badge chest with bonus coins. Special badges are one of a kind.") + '</p></div>' +
     '<div style="text-align:right"><div class="num" style="font-size:19px;font-weight:700;color:var(--gold)">' + (S.coins || 0) + '</div>' +
-    '<div style="font-size:10.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">coins</div></div>' +
+    '<div style="font-size:12px;color:var(--muted)">coins</div></div>' +
     '</div>' +
     sections +
     '<div class="section-label">Special</div>' +
@@ -2865,8 +3031,8 @@ function showProfile() {
   const tile = (v, l, c, t) => '<div class="stattile"' + (t ? ' data-tip="' + t + '"' : '') + '><div class="sv" style="color:' + (c || "var(--ink)") + '">' + v + '</div><div class="sl">' + l + '</div></div>';
   const secLab = t => '<div class="section-label">' + t + '</div>';
   const hasPw = !!(typeof authActive === "function" && authActive() && authActive().hash);
-  const setRow = (ico, title, sub, id, label, gold, danger) =>
-    '<div class="setrow' + (danger ? " danger" : "") + '"><span class="sico" aria-hidden="true">' + ico + '</span>' +
+  const setRow = (icon, title, sub, id, label, gold, danger) =>
+    '<div class="setrow' + (danger ? " danger" : "") + '"><span class="sico" aria-hidden="true">' + icon + '</span>' +
     '<div class="stext"><div class="stitle">' + title + '</div>' + (sub ? '<div class="ssub">' + sub + '</div>' : '') + '</div>' +
     '<button class="btn ' + (gold ? "gold" : "ghost") + ' small" id="' + id + '" aria-label="' + title + ': ' + label + '">' + label + '</button></div>';
   const bestTest = (function () {
@@ -2882,23 +3048,23 @@ function showProfile() {
       '<div style="font-size:12px;color:var(--purple);font-weight:700">' + (((S.season || {}).xp) || 0) + ' XP this season</div>' +
       '<div style="font-size:12px;color:var(--muted)">NSF Math · CheckMates Chess</div></div>' +
       '<div style="text-align:right"><div class="num" style="font-size:20px;font-weight:700;color:var(--gold)">' + (S.coins || 0) + '</div>' +
-      '<div style="font-size:10.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">coins</div></div>' +
+      '<div style="font-size:12px;color:var(--muted)">coins</div></div>' +
     '</div>' +
     (function () {
       const r = mindRating();
       return '<div class="card" style="text-align:center;padding:16px">' +
         '<div class="num" style="font-size:30px;font-weight:700;color:var(--gold)">' + (r.ready ? r.val : "–") + '</div>' +
-        '<div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:1.4px;text-transform:uppercase">Mind Rating' + (r.ready ? " · " + r.tier.name : "") +
+        '<div style="font-size:13px;color:var(--muted)">Mind Rating' + (r.ready ? " · " + r.tier.name : "") +
         tip(r.ready ? "Math and chess each count half. Balance your training to climb."
           : "Answer 5 rated math questions and 5 rated chess puzzles to unlock.") + '</div>' +
         '</div>';
     })() +
     secLab('Ratings') +
     '<div class="statgrid">' +
-      tile(S.mathElo || 800, 'Math Rating', 'var(--blue)', 'How strong you are at math right now. Beat harder problems to raise it.') +
-      tile(S.chessElo || 800, 'Chess Rating', 'var(--purple)', 'How strong you are at chess puzzles right now.') +
-      tile(S.mathEloPeak || 800, 'Peak Math', 'var(--blue)', 'The highest your math rating has ever reached.') +
-      tile(S.chessEloPeak || 800, 'Peak Chess', 'var(--purple)', 'The highest your chess rating has ever reached.') +
+      tile(S.mathElo || 800, 'Math rating', 'var(--blue)', 'How strong you are at math right now. Beat harder problems to raise it.') +
+      tile(S.chessElo || 800, 'Chess rating', 'var(--purple)', 'How strong you are at chess puzzles right now.') +
+      tile(S.mathEloPeak || 800, 'Peak math', 'var(--blue)', 'The highest your math rating has ever reached.') +
+      tile(S.chessEloPeak || 800, 'Peak chess', 'var(--purple)', 'The highest your chess rating has ever reached.') +
     '</div>' +
     ratingChartHtml() +
     secLab('Solving') +
@@ -2906,57 +3072,57 @@ function showProfile() {
     '<div class="statgrid">' +
       tile(S.correctTotal, 'Correct', 'var(--green)', 'Problems you have answered correctly, all time.') +
       tile(acc + '%', 'Accuracy', 'var(--blue)', 'The share of your answers that were right.') +
-      tile(ms.done.toLocaleString(), 'Math Solved', 'var(--blue)', 'Different math problems you have solved at least once.') +
-      tile(cs.done.toLocaleString(), 'Chess Solved', 'var(--purple)', 'Different chess puzzles you have solved at least once.') +
-      tile(Object.keys(S.aimeSolved).length, 'AIME Solved', 'var(--orange)', 'Real AIME problems you have solved. Each one is a serious achievement.') +
+      tile(ms.done.toLocaleString(), 'Math solved', 'var(--blue)', 'Different math problems you have solved at least once.') +
+      tile(cs.done.toLocaleString(), 'Chess solved', 'var(--purple)', 'Different chess puzzles you have solved at least once.') +
+      tile(Object.keys(S.aimeSolved).length, 'AIME solved', 'var(--orange)', 'Real AIME problems you have solved. Each one is a serious achievement.') +
       tile(Object.keys(S.matesSolved).length, 'Checkmates', 'var(--red)', 'Checkmate puzzles you have solved.') +
-      tile(S.hardSolved || 0, 'Giant Slays', 'var(--gold)', 'Problems you beat that were rated 300 or more above you.') +
-      tile(S.bestScalp || '–', 'Hardest Solve', 'var(--gold)', 'The rating of the hardest problem you have ever solved.') +
+      tile(S.hardSolved || 0, 'Giant slays', 'var(--gold)', 'Problems you beat that were rated 300 or more above you.') +
+      tile(S.bestScalp || '–', 'Hardest solve', 'var(--gold)', 'The rating of the hardest problem you have ever solved.') +
     '</div>' +
     secLab('Dedication') +
     '<div class="statgrid">' +
-      tile(S.streak, 'Day Streak', 'var(--teal)', 'Days in a row with at least one solve.') +
-      tile(S.maxStreak, 'Best Streak', 'var(--teal)', 'Your longest streak ever.') +
-      tile(S.daysActive || 0, 'Days Active', 'var(--teal)', 'Total days you have trained.') +
-      tile(S.goalDays || 0, 'Daily Goals', 'var(--gold)', 'Days you solved ten or more problems.') +
-      tile(S.dailyCount, 'Dailies Won', 'var(--gold)', 'Daily Challenges you have solved.') +
-      tile(S.bestCombo, 'Best Combo', 'var(--orange)', 'Your longest run of correct answers in a row.') +
-      tile(S.earlySolves || 0, 'Early Solves', 'var(--muted)', 'Problems solved before 8 in the morning.') +
-      tile(S.lateSolves || 0, 'Night Solves', 'var(--muted)', 'Problems solved after 9 at night.') +
+      tile(streakNow(), 'Day streak', 'var(--teal)', 'Days in a row with at least one problem answered.') +
+      tile(S.maxStreak, 'Best streak', 'var(--teal)', 'Your longest streak ever.') +
+      tile(S.daysActive || 0, 'Days active', 'var(--teal)', 'Total days you have trained.') +
+      tile(S.goalDays || 0, 'Daily goals', 'var(--gold)', 'Days you solved ten or more problems.') +
+      tile(S.dailyCount, 'Dailies won', 'var(--gold)', 'Daily Challenges you have solved.') +
+      tile(S.bestCombo, 'Best combo', 'var(--orange)', 'Your longest run of correct answers in a row.') +
+      tile(S.earlySolves || 0, 'Early solves', 'var(--muted)', 'Problems solved before 8 in the morning.') +
+      tile(S.lateSolves || 0, 'Night solves', 'var(--muted)', 'Problems solved after 9 at night.') +
       tile(((S.season || {}).xp) || 0, 'Season XP', 'var(--purple)', 'XP earned this month. It turns into coins when the season ends.') +
-      tile((function () { const h = Object.values(S.seasonHist || {}); const cur = ((S.season || {}).xp) || 0; return Math.max(cur, h.length ? Math.max.apply(null, h) : 0); })(), 'Best Season', 'var(--purple)', 'Your highest season XP ever.') +
+      tile((function () { const h = Object.values(S.seasonHist || {}); const cur = ((S.season || {}).xp) || 0; return Math.max(cur, h.length ? Math.max.apply(null, h) : 0); })(), 'Best season', 'var(--purple)', 'Your highest season XP ever.') +
     '</div>' +
     secLab('Competition') +
     '<div class="statgrid">' +
-      tile(S.testsTaken || 0, 'Practice Tests', 'var(--teal)', 'Full timed practice tests you have finished.') +
-      tile(S.testAce || 0, 'Test Aces', 'var(--gold)', 'Practice tests with an outstanding score.') +
+      tile(S.testsTaken || 0, 'Practice tests', 'var(--teal)', 'Full timed practice tests you have finished.') +
+      tile(S.testAce || 0, 'Test aces', 'var(--gold)', 'Practice tests with an outstanding score.') +
       tile(S.duelsPlayed, 'Duels', 'var(--red)', 'Math duels played against a friend.') +
-      tile(S.duelWins, 'Duel Wins', 'var(--red)', 'Duels you won.') +
-      tile(S.gamesPlayed, 'Chess Games', 'var(--green)', 'Full chess games finished.') +
-      (bestTest ? tile(bestTest.s.split(' / ')[0], 'Best Test Score', 'var(--gold)', 'Your best score on any practice test.') : '') +
+      tile(S.duelWins, 'Duel wins', 'var(--red)', 'Duels you won.') +
+      tile(S.gamesPlayed, 'Chess games', 'var(--green)', 'Full chess games finished.') +
+      (bestTest ? tile(bestTest.s.split(' / ')[0], 'Best test score', 'var(--gold)', 'Your best score on any practice test.') : '') +
     '</div>' +
     secLab('Classroom') +
     '<div class="statgrid">' +
-      tile(S.asgDone || 0, 'Assignments Done', 'var(--blue)', 'Teacher assignments you have completed.') +
-      tile(S.asgPerfect || 0, 'Perfect Assignments', 'var(--gold)', 'Assignments with every answer right.') +
-      tile(S.reviewCleared || 0, 'Reviews Conquered', 'var(--purple)', 'Problems you missed once and later solved in Smart Review.') +
+      tile(S.asgDone || 0, 'Assignments done', 'var(--blue)', 'Teacher assignments you have completed.') +
+      tile(S.asgPerfect || 0, 'Perfect assignments', 'var(--gold)', 'Assignments with every answer right.') +
+      tile(S.reviewCleared || 0, 'Reviews conquered', 'var(--purple)', 'Problems you missed once and later solved in Smart Review.') +
       tile(earnedUnitCount(), 'Badges', 'var(--pink)', 'Badges earned, out of all of them.') +
     '</div>' +
     (Store.persistent ? '' : '<p class="sub" style="margin-top:14px">This viewer cannot save progress between visits. Open the file in a regular browser (double-click it) for progress to be remembered.</p>') +
     '<div class="section-label">Settings</div>' +
     '<div class="setlist">' +
-      setRow("🎨", "Avatar Studio", "Characters, skins, frames and accessories to buy with coins", "studioBtn", "Open", true) +
-      setRow("💾", "Back up progress", "Save a code or file that carries everything to another device", "backupBtn", "Back up") +
-      setRow("🔒", "Password", hasPw ? "This account is locked with a password" : "Keep this account private on a shared device", "pwBtn", hasPw ? "Change" : "Set up") +
-      setRow("🏫", "My class code", "Share it with your teacher to join a class leaderboard", "myCodeBtn", "Show") +
-      setRow("✏️", "Name and avatar", "Change how you appear", "editProfile", "Edit") +
-      setRow("🔊", "Sounds", "Little sounds for right and wrong answers", "soundBtn", S.soundOff ? "Off" : "On") +
-      setRow("✨", "Animations", "Confetti and motion. Turn them off if they distract you", "motionBtn", S.reduceMotion ? "Off" : "On") +
-      setRow("🔠", "Text size", "Make everything a little bigger", "textBtn", S.bigText ? "Large" : "Normal") +
-      setRow("🧭", "Show me around", "Replay the quick tour of the home screen", "tourBtn", "Start") +
-      setRow("💌", "Invite a friend", "Send a friend the link, with your Mind Rating if you have one", "inviteBtn", "Share") +
-      setRow("👥", "Switch account or log out", "Go back to the list of accounts on this device", "logoutBtn", "Log out") +
-      setRow("⚠️", "Reset all progress", "Erase everything on this account. This cannot be undone", "resetBtn", "Reset", false, true) +
+      setRow(ico("palette"), "Avatar Studio", "Characters, skins, frames and accessories to buy with coins", "studioBtn", "Open", true) +
+      setRow(ico("save"), "Back up progress", "Save a code or file that carries everything to another device", "backupBtn", "Back up") +
+      setRow(ico("lock"), "Password", hasPw ? "This account is locked with a password" : "Keep this account private on a shared device", "pwBtn", hasPw ? "Change" : "Set up") +
+      setRow(ico("cap"), "My class code", "Share it with your teacher to join a class leaderboard", "myCodeBtn", "Show") +
+      setRow(ico("pencil"), "Name and avatar", "Change how you appear", "editProfile", "Edit") +
+      setRow(ico("sound"), "Sounds", "Little sounds for right and wrong answers", "soundBtn", S.soundOff ? "Off" : "On") +
+      setRow(ico("play"), "Animations", "Confetti and motion. Turn them off if they distract you", "motionBtn", S.reduceMotion ? "Off" : "On") +
+      setRow(ico("text"), "Text size", "Make everything a little bigger", "textBtn", S.bigText ? "Large" : "Normal") +
+      setRow(ico("compass"), "Show me around", "Replay the quick tour of the home screen", "tourBtn", "Start") +
+      setRow(ico("send"), "Invite a friend", "Send a friend the link, with your Mind Rating if you have one", "inviteBtn", "Share") +
+      setRow(ico("users"), "Switch account or log out", "Go back to the list of accounts on this device", "logoutBtn", "Log out") +
+      setRow(ico("warning"), "Reset all progress", "Erase everything on this account. This cannot be undone", "resetBtn", "Reset", false, true) +
     '</div>'
   );
   document.getElementById("studioBtn").addEventListener("click", showStudio);
@@ -3014,8 +3180,13 @@ document.addEventListener("keydown", e => {
     const ry = document.getElementById("retryYes");
     if (ry) { e.preventDefault(); ry.click(); return; }
     const nb = document.getElementById("nextBtn");
-    if (nb && !nb.classList.contains("hidden")) { e.preventDefault(); Sfx.click(); nb.click(); }
+    if (nb && !nb.classList.contains("hidden")) { e.preventDefault(); Sfx.click(); nb.click(); return; }
+    const tn = document.getElementById("testNext"), at = document.activeElement;
+    if (tn && !document.querySelector(".mmodal") && !(at && at.closest("button"))) { e.preventDefault(); tn.click(); }
     return;
+  }
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && document.getElementById("testGrid") && !document.querySelector(".mmodal")) {
+    e.preventDefault(); goTest(T.i + (e.key === "ArrowLeft" ? -1 : 1)); return;
   }
   const k = e.key.toUpperCase();
   if (k.length === 1 && k >= "A" && k <= "E") {
@@ -3059,9 +3230,17 @@ if (typeof katex === "undefined") {
     return;
   }
   if (S.name) {
-    touchStreak();
+    openDay();
     if (!S.onboarded && typeof pendingDeepLink === "function" && pendingDeepLink()) { S.onboarded = 1; save(); }
     if (!S.onboarded && typeof startOnboarding === "function") startOnboarding();
     else showHome();
-  } else { showWelcome(); }
+  } else {
+    const e = window.EARLY;   // what a first-time visitor did while the page was downloading
+    if (e) { welcomeRole = e.role; pickedAvatar = e.face; }
+    if (e && e.go) {   // they pressed Start while the problems were still on their way
+      e.done = true;
+      const nm = e.name.trim().slice(0, 20) || "Champion";
+      authRegister({ role: "student", name: nm, avatar: e.face, pw: "", hint: "" }, () => enterStudent(nm));
+    } else showWelcome();
+  }
 })();

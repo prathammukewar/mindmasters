@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MindMasters Academy</title>
-<meta name="description" content="Free contest math and chess practice for K-8 students: every AMC 8, AMC 10, AMC 12 and AIME problem with official answers, 13,531 chess puzzles, adaptive ratings, and a teacher side for coaches. Works offline on iPad and Chromebook.">
+<meta name="description" content="Free contest math and chess practice for K-8 students: 191 past AMC and AIME contests with official answers, 13,531 rated chess puzzles, problems matched to each student's level, and a teacher side for coaches. Works offline on iPad and Chromebook.">
 <link rel="canonical" href="https://prathammukewar.github.io/mindmasters/about/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MindMasters Academy">
-<meta property="og:description" content="Real AMC and AIME problems picked for the level your kid is actually at, plus 13,531 chess puzzles. Free, works offline, no account, nothing leaves the device.">
+<meta property="og:description" content="Real AMC and AIME problems picked for the level your kid is actually at, plus 13,531 chess puzzles. Free, works offline, no online account.">
 <meta property="og:image" content="https://prathammukewar.github.io/mindmasters/about/img/og.png">
 <meta property="og:url" content="https://prathammukewar.github.io/mindmasters/about/">
 <meta name="twitter:card" content="summary_large_image">
@@ -30,11 +30,10 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'
 a{color:var(--gold)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
-h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance;letter-spacing:-.2px}
+h1,h2,h3{font-family:var(--display);font-weight:700;text-wrap:balance}
 h2{font-size:30px;margin-bottom:10px}
 h3{font-size:18px;margin-bottom:4px}
 p{max-width:64ch}
-.eyebrow{font-family:var(--display);font-size:11.5px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px}
 .muted{color:var(--muted)}
 .btn{display:inline-flex;align-items:center;gap:8px;border-radius:9px;padding:12px 22px;font-weight:700;font-size:15px;text-decoration:none;border:1px solid #4a5470;background:#39415a;color:var(--ink);font-family:inherit;cursor:pointer;transition:background .12s,border-color .12s}
 .btn:hover{background:#424b68}
@@ -63,12 +62,12 @@ p{max-width:64ch}
 @media (max-width:820px){.hero{grid-template-columns:1fr;padding-top:36px}.hero h1{font-size:34px}}
 
 /* the try-one problem */
-.problem{background:var(--card);border:1px solid var(--line);border-radius:3px 18px 18px 3px;padding:18px 20px;border-left:3px solid var(--blue);margin-top:26px}
-.problem .src{font-family:var(--display);font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:8px}
+.problem{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:26px}
+.problem .src{font-family:var(--display);font-size:14px;color:var(--muted);font-weight:500;margin-bottom:8px}
 .problem .q{font-weight:600;font-size:16.5px;margin-bottom:14px}
 .choices{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.choice{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:11px 6px;font-weight:700;color:var(--ink);font-family:inherit;cursor:pointer;font-size:14px;transition:border-color .1s,transform .1s}
-.choice:hover{border-color:var(--blue);transform:translateY(-1px)}
+.choice{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:11px 6px;font-weight:700;color:var(--ink);font-family:inherit;cursor:pointer;font-size:14px;transition:border-color .1s}
+.choice:hover{border-color:var(--blue)}
 .choice.correct{border-color:var(--green);background:#0d3321}
 .choice.wrong{border-color:var(--red);background:#3b1215}
 .choice:disabled{cursor:default}
@@ -77,11 +76,10 @@ p{max-width:64ch}
 .verdict.no b{color:var(--red)}
 
 /* facts strip */
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0 56px}
-.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center}
+.facts{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px;margin:8px 0 56px;border:solid var(--line);border-width:1px 0;padding:20px 0}
 .fact .n{font-family:var(--display);font-size:24px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
-.fact .l{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.3}
-@media (max-width:820px){.facts{grid-template-columns:1fr}}
+.fact .l{font-size:14px;color:var(--muted);margin-top:2px;line-height:1.4}
+@media (max-width:820px){.facts{grid-template-columns:1fr;gap:16px}}
 
 /* sections */
 section{padding:0 0 60px}
@@ -100,9 +98,8 @@ section{padding:0 0 60px}
 /* audience blocks */
 .split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 @media (max-width:820px){.split{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 26px 26px}
-.panel.parents{border-top:3px solid var(--teal)}
-.panel.coaches{border-top:3px solid var(--purple)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.panel h3{font-size:22px}
 .panel ul{padding-left:18px;color:var(--muted);font-size:15px;display:flex;flex-direction:column;gap:7px;margin:12px 0 16px}
 .panel li b{color:var(--ink);font-weight:600}
 .docs{display:flex;gap:10px;flex-wrap:wrap}
@@ -131,14 +128,13 @@ footer .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
 <main class="wrap">
   <section class="hero">
     <div>
-      <div class="eyebrow">Free for K-8 students</div>
-      <h1>Real contest problems, picked for the level your kid is actually at.</h1>
-      <p class="lead">Every AMC 8, AMC 10, AMC 12 and AIME problem ever published, with the official answers, plus 13,531 chess puzzles. Your rating goes up when you beat a hard one, which turns out to be the part kids check.</p>
+      <h1>Real contest problems, picked for the level your kid is actually at</h1>
+      <p class="lead">Free practice for K-8 students. Twenty-six years of the AMC 8, every AMC 10 and 12 through 2024 and forty years of the AIME, with the official answers, plus 13,531 rated chess puzzles.</p>
       <div class="cta">
         <a class="btn gold big" href="../">Start training</a>
         <a class="btn" href="#coaches">I coach a class</a>
       </div>
-      <p class="fine">Nothing your child does here leaves the device. It runs on the family iPad and on a school Chromebook with the wifi down.</p>
+      <p class="fine">There is no online account and no server keeping score. It runs on the family iPad, and on a school Chromebook with the wifi down.</p>
     </div>
     <div class="problem" id="tryone">
       <div class="src">Try one. 2008 AMC 8, problem 10</div>
@@ -150,25 +146,24 @@ footer .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
         <button class="choice" data-v="34">D<br>34</button>
         <button class="choice" data-v="35">E<br>35</button>
       </div>
-      <div class="verdict" id="verdict" aria-live="polite">Pick an answer. The app has 13,584 more like it.</div>
+      <div class="verdict" id="verdict" aria-live="polite">Pick an answer.</div>
     </div>
   </section>
 
   <div class="facts" aria-label="What is in it">
-    <div class="fact"><div class="n">13,585</div><div class="l">real AMC and AIME problems, official answers</div></div>
-    <div class="fact"><div class="n">13,531</div><div class="l">rated chess puzzles, plus an engine</div></div>
-    <div class="fact"><div class="n">191</div><div class="l">full practice tests, official timing</div></div>
+    <div class="fact"><div class="n">3,800+</div><div class="l">different AMC and AIME problems with official answers, and about 5,000 more to build up to them</div></div>
+    <div class="fact"><div class="n">13,531</div><div class="l">rated chess puzzles, and a full board for two players</div></div>
+    <div class="fact"><div class="n">191</div><div class="l">complete past contests to take on the real clock</div></div>
   </div>
 
   <section id="how">
-    <div class="eyebrow">How a session works</div>
-    <h2>Ten problems, picked for exactly where you are.</h2>
+    <h2>A session is ten problems</h2>
     <div class="steps" style="margin-top:22px">
       <div>
-        <div class="step"><div class="k">1</div><div><h3>Tap Train</h3><p>It pulls ten problems you haven't solved, from every topic at once, matched to your rating. You never pick a difficulty and you never get handed something hopeless.</p></div></div>
+        <div class="step"><div class="k">1</div><div><h3>Tap Train</h3><p>It pulls ten problems you haven't solved, from every topic at once, matched to your rating. You never have to pick a difficulty.</p></div></div>
         <div class="step" style="margin-top:18px"><div class="k">2</div><div><h3>Answer, then see the real solution</h3><p>Every contest problem shows its official answer and links to the worked solution on the AoPS wiki. Miss one and it's back tomorrow in Smart Review.</p></div></div>
         <div class="step" style="margin-top:18px"><div class="k">3</div><div><h3>Watch the rating move</h3><p>Math and chess each carry their own rating. Beat something above your level and it jumps. The profile draws every rated game you've played as one line.</p></div></div>
-        <div class="step" style="margin-top:18px"><div class="k">4</div><div><h3>Come back tomorrow</h3><p>A streak to protect, a daily challenge, monthly seasons, and a chest that won't open until the day's checklist is done. None of it is subtle. It's aimed at nine-year-olds.</p></div></div>
+        <div class="step" style="margin-top:18px"><div class="k">4</div><div><h3>Come back tomorrow</h3><p>There's a streak, a daily challenge and a chest that won't open until the day's checklist is done. None of it is subtle. It's aimed at nine-year-olds.</p></div></div>
       </div>
       <div class="shot"><img src="img/quiz.png" alt="A 2008 AMC 8 problem, partway through a session" loading="lazy"></div>
     </div>
@@ -177,7 +172,7 @@ footer .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
   <section>
     <div class="two">
       <div>
-        <h2>One place for today.</h2>
+        <h2>One place for today</h2>
         <p class="muted" style="margin-top:8px">The Today card is the checklist that unlocks the chest. Under it, each arena has its own Train button and a count of everything solved so far.</p>
       </div>
       <div class="shot"><img src="img/home.png" alt="The home screen on day 23 of a streak" loading="lazy"></div>
@@ -188,8 +183,8 @@ footer .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
     <div class="two flip">
       <div class="shot"><img src="img/chart.png" alt="Two months of ratings, one point per game" loading="lazy"></div>
       <div>
-        <h2>A line that goes up.</h2>
-        <p class="muted" style="margin-top:8px">They work like chess ratings. An 800 is a beginner, a 1400 is a strong middle schooler, and every answer moves the number a little. Kids check it the way adults check a step counter.</p>
+        <h2>A rating for math and one for chess</h2>
+        <p class="muted" style="margin-top:8px">Everyone starts at 800. Beat a problem rated above you and the number jumps. Miss an easy one and it slips. The app uses it to choose what comes next, and the profile draws the whole history.</p>
       </div>
     </div>
   </section>
@@ -197,24 +192,22 @@ footer .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
   <section>
     <div class="split">
       <div class="panel parents" id="parents">
-        <div class="eyebrow">For parents</div>
-        <h3>Safe to hand a nine-year-old.</h3>
-        <p class="muted" style="font-size:15px;margin:10px 0 12px">There's no sign-up and no server, so nothing your child does gets sent anywhere. Progress is saved in the browser on the device they use, which also means it's worth making a backup code from the profile screen if they're likely to switch devices. Several kids can share one iPad, each with their own account and a password if they want one.</p>
+        <h3>For parents</h3>
+        <p class="muted" style="font-size:15px;margin:10px 0 12px">There's no sign-up, and nothing your child does gets sent anywhere unless a coach sets up a class leaderboard and your child joins it. Progress is saved in the browser on the device they use, which also means it's worth making a backup code from the profile screen if they're likely to switch devices. Several kids can share one iPad, each with their own account and a password if they want one.</p>
         <ul>
-          <li>Every math problem is an actual past contest problem with its official answer. Nothing is invented.</li>
+          <li>The AMC and AIME problems are the real ones with their official answers. The easier practice comes from published collections, plus about 150 warm-up problems written for the app.</li>
           <li>To install it: on an iPad or iPhone open the site in Safari, tap Share, then Add to Home Screen. On a Chromebook or laptop, Chrome offers Install in the address bar.</li>
         </ul>
         <a class="btn gold" href="../">Set up a student</a>
       </div>
       <div class="panel coaches" id="coaches">
-        <div class="eyebrow">For coaches and teachers</div>
-        <h3>A class, without the admin.</h3>
+        <h3>For coaches and teachers</h3>
         <ul>
-          <li><b>Assignments by link.</b> Build a set from any topic or contest and send the link. A student who taps it lands on the first problem.</li>
-          <li><b>Results come back the same way.</b> Students send a submission code. It fills your roster, flags whoever skipped it, and shows which problem tripped the most kids.</li>
+          <li><b>Assignments by link.</b> Build a set from any topic or contest, reading each problem before you add it, and send the link. A student who taps it lands on the first problem.</li>
+          <li><b>Results come back the same way.</b> Students send you a result link, and opening it files their score. You see who skipped it and which problem tripped the most kids.</li>
           <li><b>Reports you can print.</b> A class report and per-student pages, plus CSV if you'd rather use your own spreadsheet.</li>
           <li><b>An optional live leaderboard</b> through a free Firebase setup, explained inside the app.</li>
-          <li><b>191 practice tests</b> with official timing and scoring, so a Saturday mock exam needs no preparation from you.</li>
+          <li><b>191 practice tests</b> on the real clock, so a Saturday mock exam needs no preparation from you. Students can skip, mark and change answers until they finish.</li>
         </ul>
         <div class="docs">
           <a class="btn" href="../docs/MindMasters_CoachQuickStart.pdf">Coach quick start (PDF)</a>
@@ -227,30 +220,30 @@ footer .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
   <section>
     <div class="two">
       <div>
-        <h2>Small screen, same app.</h2>
-        <p class="muted" style="margin-top:8px">The board, the diagrams and the timed practice tests all fit a phone, so the daily challenge gets done in the car.</p>
+        <h2>The same app on a phone</h2>
+        <p class="muted" style="margin-top:8px">The board, the diagrams and the timed practice tests all fit a phone, so the daily challenge can happen in the car.</p>
       </div>
       <div class="phoneshot"><img src="img/phone.png" alt="The same screen on a phone" loading="lazy"></div>
     </div>
   </section>
 
   <section id="faq">
-    <div class="eyebrow">Questions</div>
-    <h2>Things people ask.</h2>
+    <h2>Questions</h2>
     <div style="margin-top:14px">
       <details><summary>Is it really free?</summary><p>Yes. There's no paid tier and nothing to buy later. It's one web page that runs in the browser.</p></details>
-      <details><summary>Which contests are covered?</summary><p>Every AMC 8 from 1999, every AMC 10 and AMC 12 from 2000, and every AIME from 1983, all with official answers. The topic arenas sort those same problems by subject and add school-level practice for younger students. Chess runs from first openings to grandmaster tactics.</p></details>
+      <details><summary>Which contests are covered?</summary><p>Every AMC 8 from 1999 to 2025, every AMC 10 and AMC 12 from 2000 to 2024, and every AIME from 1983 to 2023, plus most of the 2024 AIME. The topic arenas sort those problems by subject and add easier and harder ones around them, about 9,100 different math problems altogether. Chess runs from first openings to puzzles rated above 2500.</p></details>
       <details><summary>Where is my child's progress saved?</summary><p>In the browser on the device they use, and nowhere else. If they switch devices or the browser gets reset, the profile screen makes a backup code that restores everything.</p></details>
       <details><summary>Does it work without internet?</summary><p>Yes. The first visit downloads the whole thing, and after that it opens like any other app whether or not you have a connection.</p></details>
-      <details><summary>Can I use it with a class?</summary><p>Yes. Make a teacher account, build an assignment, share the link. Nobody needs an account on any server, and results come back as codes or through a class leaderboard you set up yourself.</p></details>
+      <details><summary>Can I use it with a class?</summary><p>Yes. Make a teacher account, build an assignment, share the link. Nobody needs an account on any server, and results come back as links or through a class leaderboard you set up yourself.</p></details>
       <details><summary>Who made this?</summary><p>Pratham Mukewar. I coach North South Foundation math and CheckMates chess, and I built this for my own students. The code's on GitHub.</p></details>
+      <details><summary>Where do the problems come from?</summary><p>AMC and AIME problems belong to the Mathematical Association of America and link to worked solutions on the AoPS wiki. The rest of the math comes from three open collections, MATH, GSM8K and OlympiadBench, plus about 150 problems written for the app. Chess positions come from public game records.</p></details>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>Free to use. AMC and AIME problems are copyright the Mathematical Association of America and appear here for practice. Chess positions come from public game records.</p>
+    <p>Free to use. AMC and AIME problems are copyright the Mathematical Association of America and appear here for practice.</p>
     <div class="row"><a href="../">Open the app</a><a href="https://github.com/prathammukewar/mindmasters">Source on GitHub</a><a href="../docs/MindMasters_Demo_Script.pdf">Demo script (PDF)</a></div>
   </div>
 </footer>

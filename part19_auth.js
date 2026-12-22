@@ -252,7 +252,7 @@ function showLoginScreen() {
         '<div class="logincard" role="button" tabindex="0" data-uid="' + u.id + '" aria-label="Open ' + esc(u.name) + ', ' + (u.role === "teacher" ? "teacher" : "student") + (u.hash ? ", password protected" : "") + '">' +
           '<span class="loginav" aria-hidden="true">' + u.av + '</span>' +
           '<span class="loginname">' + esc(u.name) + '</span>' +
-          '<span class="loginrole">' + (u.role === "teacher" ? "Teacher" : "Student") + (u.hash ? " · 🔒" : "") + '</span>' +
+          '<span class="loginrole">' + (u.role === "teacher" ? "Teacher" : "Student") + (u.hash ? " · locked" : "") + '</span>' +
           '<button class="lx logindel" data-del="' + u.id + '" title="Delete ' + esc(u.name) + '\'s account">✕</button>' +
         '</div>').join("") +
     '</div>' +
@@ -293,7 +293,7 @@ function showLoginPw(uid) {
     '<div class="card loginpw">' +
       '<b>' + esc(u.name) + '</b><span class="sub" style="font-size:12px;margin-left:6px">' + (u.role === "teacher" ? "Teacher" : "Student") + '</span>' +
       '<div class="pwrow"><input type="password" class="lbinput" id="loginPwIn" placeholder="Password" aria-label="Password for ' + esc(u.name) + '" autocomplete="off" style="margin:0;flex:1">' +
-      '<button class="btn ghost small pweye" id="loginEye" title="Show password" aria-label="Show password">👁</button></div>' +
+      '<button class="btn ghost small pweye" id="loginEye" title="Show password" aria-label="Show password">' + ico("eye", 18) + '</button></div>' +
       '<label class="stayrow"><input type="checkbox" id="stayIn" checked> Keep me signed in on this device</label>' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
         '<button class="btn gold small" id="loginGo">Log in</button>' +
@@ -336,7 +336,7 @@ function pwFieldsHtml(role) {
   if (authActive()) return "";   // editing an existing account: password managed in settings
   return '<div class="pwsetup' + (role === "teacher" ? "" : " hidden") + '" id="pwSetup">' +
     '<div class="pwrow"><input type="password" class="lbinput" id="pwInput" placeholder="' + (role === "teacher" ? "Password (required)" : "Password (optional)") + '" autocomplete="off" style="margin:0;flex:1">' +
-    '<button class="btn ghost small pweye" id="pwEye1" title="Show password">👁</button></div>' +
+    '<button class="btn ghost small pweye" id="pwEye1" title="Show password">' + ico("eye", 18) + '</button></div>' +
     '<div class="pwmeter"><div id="pwBar"></div></div><div id="pwLabel" class="pwlabel"></div>' +
     '<div class="pwrow"><input type="password" class="lbinput" id="pwConfirm" placeholder="Type it again" autocomplete="off" style="margin:0;flex:1"></div>' +
     '<input class="lbinput" id="pwHint" maxlength="60" placeholder="Password hint (optional), shown if you forget" autocomplete="off" style="margin-top:8px">' +
@@ -371,7 +371,7 @@ function showPasswordSettings() {
       (hasPw ? '<label class="flabel">Current password</label><div class="pwrow"><input type="password" class="lbinput" id="curPw" autocomplete="off" style="margin:0;flex:1"></div>' : '<p class="sub" style="margin:0 0 8px">This account has no password yet.</p>') +
       '<label class="flabel">' + (hasPw ? "New password" : "Password") + '</label>' +
       '<div class="pwrow"><input type="password" class="lbinput" id="pwInput" autocomplete="off" style="margin:0;flex:1">' +
-      '<button class="btn ghost small pweye" id="pwEye1" title="Show password">👁</button></div>' +
+      '<button class="btn ghost small pweye" id="pwEye1" title="Show password">' + ico("eye", 18) + '</button></div>' +
       '<div class="pwmeter"><div id="pwBar"></div></div><div id="pwLabel" class="pwlabel"></div>' +
       '<label class="flabel">Type it again</label>' +
       '<div class="pwrow"><input type="password" class="lbinput" id="pwConfirm" autocomplete="off" style="margin:0;flex:1"></div>' +
@@ -544,7 +544,7 @@ function showBackupScreen(backTo) {
     const copyBtn = document.getElementById("bkCopy"), fileBtn = document.getElementById("bkFile");
     copyBtn.disabled = false; fileBtn.disabled = false;
     copyBtn.addEventListener("click", () => {
-      const done = () => { copyBtn.textContent = "Copied!"; setTimeout(() => { copyBtn.textContent = "Copy code"; }, 1600); };
+      const done = () => { copyBtn.textContent = "Copied"; setTimeout(() => { copyBtn.textContent = "Copy code"; }, 1600); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => fallbackCopy(code, done));
       else fallbackCopy(code, done);
     });

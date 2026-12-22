@@ -10,7 +10,7 @@ function rosterOf(cls) {
   return cls.roster;
 }
 function rosterFromCodes(cls, raw) {
-  const found = String(raw).match(/MM1-[A-Za-z0-9+/=]+-[a-z0-9]{4}/g) || [];
+  const found = plainCodes(raw).match(/MM1-[A-Za-z0-9+/=]+-[a-z0-9]{4}/g) || [];
   let added = 0, bad = 0;
   const roster = rosterOf(cls);
   for (const c of found) {
@@ -111,7 +111,7 @@ function publishAnnouncement(cls, msg, cb) {
 function annBannerHtml() {
   const a = S.lastAnn;
   if (!a || !a.msg || quietDaysOf(a.ts) > 14) return "";
-  return '<div class="card annbanner">📣 <b>' + esc(a.teacher || "Coach") + ':</b> <span style="flex:1">' + esc(a.msg) + '</span>' +
+  return '<div class="card annbanner">' + ico("megaphone", 18) + '<b>' + esc(a.teacher || "Coach") + ':</b> <span style="flex:1">' + esc(a.msg) + '</span>' +
     '<span style="color:var(--muted);font-size:11px;white-space:nowrap">' + esc(a.ts || "") + '</span></div>';
 }
 function fetchAnnouncement() {
@@ -218,7 +218,7 @@ function classExtrasHtml(cls) {
     const mind = (r.mg >= 5 && r.cg >= 5) ? Math.round((r.m + r.c) / 2) : null;
     return '<div class="pickrow stuRow" data-k="' + k + '" style="cursor:pointer">' +
       '<div style="flex:1;min-width:0"><b style="font-size:13px">' + esc(r.name) + '</b>' +
-      '<div style="font-size:11.5px;color:var(--muted)">Math ' + r.m + ' · Chess ' + r.c + (mind ? ' · Mind ' + mind : '') + ' · 🔥 ' + r.st + '</div></div>' +
+      '<div style="font-size:11.5px;color:var(--muted)">Math ' + r.m + ' · Chess ' + r.c + (mind ? ' · Mind ' + mind : '') + ' · ' + r.st + ' day streak</div></div>' +
       activityFlag(r.ts) +
       '<button class="lx stuRm" data-k="' + k + '" title="Remove">✕</button></div>';
   }).join("");

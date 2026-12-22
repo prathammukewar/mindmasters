@@ -5,33 +5,63 @@ Produces MindMasters_Academy.html and index.html (identical), plus sw.js
 (the service worker, stamped with a hash of the build so installed copies
 know when a new version is out)."""
 import hashlib
+import json
 import os
+import re
 
 PARTS = [
-    "katex.min.js", "texshared.js", "part5_engine.js", "part2_mathdata.js",
+    "katex.min.js", "texshared.js", "part22_art.js", "part5_engine.js", "part2_mathdata.js",
     "part3_chessdata.js", "part6_gendata.js", "part7_vault.js", "part8_mined.js",
     "part10_textbank.js", "part13_lichess.js", "part14_aops.js", "part15_teacher.js",
     "part16_studio.js", "part17_retention.js", "part18_teacherpro.js",
     "part19_auth.js", "part20_pwa.js", "part21_ux.js", "part4_app.js",
 ]
 
-head = open("part1_head.html").read()
-katexcss = open("katex_inline.css").read()
-fontcss = open("fonts_inline.css").read()
-head = head.replace("</style>\n</head>",
-    "</style>\n<style>" + fontcss + "</style>\n<style>" + katexcss + "</style>\n</head>", 1)
-head = head.replace("</head>",
-    "<style>.katex{font-size:1.06em}.katex-display{margin:10px 0;overflow-x:auto;overflow-y:hidden}"
-    ".qtext .katex-display{padding:4px 0}</style>\n</head>", 1)
+def read(name):
+    return open(name, encoding="utf-8").read()
 
-parts = [head]
+
+# The big banks travel as JSON blocks next to the app script. Parsing JSON is several times
+# faster than parsing the same text as code, and the page can let go of it afterwards.
+BANKS = {"part10_textbank.js", "part13_lichess.js", "part14_aops.js"}
+blocks = []
+
+
+def take_banks(src):
+    def one(m):
+        name, text = m.group(1), m.group(2)
+        json.loads(text)   # must be strict JSON, or the build stops here
+        blocks.append('<script type="application/json" id="bank-%s">%s</script>' % (name, text.replace("<!--", "\\u003c!--").replace("</script", "\\u003c/script")))
+        return 'const %s = bankData("%s");' % (name, name)
+    return re.sub(r"^const ([A-Z_]+) = ([\[{].{20000,}[\]}]);$", one, src, flags=re.M)
+
+
+head = read("part1_head.html")
+head = head.replace("</style>\n</head>", "</style>\n<style>" + read("fonts_inline.css") + "</style>\n</head>", 1)
+
+parts = ["""function bankData(id) {
+  const el = document.getElementById("bank-" + id), data = JSON.parse(el.textContent);
+  el.remove();
+  return data;
+}
+"""]
 for f in PARTS:
-    parts.append(open(f).read() + "\n;\n")
-parts.append("</script>\n</body>\n</html>\n")
-out = "".join(parts)
+    src = read(f)
+    parts.append((take_banks(src) if f in BANKS else src) + "\n;\n")
+assert len(blocks) == 5, "expected five data blocks, found %d" % len(blocks)
 
-# part1_head.html already ends with an open <script>; adding another breaks the app
-assert out.count("<script>") == 1 and out.count("</script>") == 1, "script tag balance broken"
+# Order matters for the first visit: the shell and part0_early.js come first and are on screen
+# within a second or so; the math fonts and the problems follow while the visitor signs up.
+early = "<script id=\"early\">" + read("part0_early.js") + "</script>\n"
+late = ("<style>" + read("katex_inline.css") + "</style>\n"
+        "<style>.katex{font-size:1.06em}.katex-display{margin:10px 0;overflow-x:auto;overflow-y:hidden}"
+        ".qtext .katex-display{padding:4px 0}</style>\n")
+assert head.count("<!--EARLY-->") == 1 and head.rstrip().endswith("<script>")
+head = head.replace("<!--EARLY-->", early + late + "\n".join(blocks))
+out = head + "".join(parts) + "</script>\n</body>\n</html>\n"
+
+# one app script, one early script, and the data blocks: anything else means a tag leaked in
+assert out.count("<script>") == 1 and out.count("</script>") == 2 + len(blocks), "script tag balance broken"
 
 open("MindMasters_Academy.html", "w").write(out)
 open("index.html", "w").write(out)

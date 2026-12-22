@@ -16,7 +16,7 @@ const fs = require('fs');
   // ---- the first-load screen is plain HTML ahead of the script ----
   const html = fs.readFileSync('MindMasters_Academy.html', 'utf8');
   const boot = html.indexOf('class="bootload"'), script = html.indexOf('<script>');
-  (boot > 0 && boot < script && html.slice(boot, boot + 900).includes('Getting 13,585 problems ready'))
+  (boot > 0 && boot < script && html.slice(boot, boot + 900).includes('Getting your problems ready'))
     ? ok('loading screen sits in the page before the script, so it shows while the app downloads') : fail('bootload missing or after the script');
 
   const browser = await chromium.launch(process.env.MM_CHROMIUM ? { executablePath: process.env.MM_CHROMIUM } : {});

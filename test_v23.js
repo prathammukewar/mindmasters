@@ -56,7 +56,7 @@ const path = require('path');
   await page.focus('#goBadges');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(400);
-  (await page.textContent('#screen-root')).includes('Trophy Case') && !(await page.$('#goBadges'))
+  (await page.textContent('#screen-root')).includes('Trophy') && !(await page.$('#goBadges'))
     ? ok('Enter on a focused card opens it') : fail('keyboard activation failed');
   await page.evaluate(() => showHome());
   await page.waitForTimeout(300);

@@ -39,7 +39,7 @@ const path = require('path');
   txt = await page.textContent('#screen-root');
   ['Today', 'Daily Challenge', 'Solve 10 problems', 'Season', 'Assignments'].every(x => txt.includes(x))
     ? ok('Today card with checklist, season line and assignments link') : fail('today card incomplete');
-  (txt.includes('✂') && txt.includes('♞')) ? ok('power-up inventory visible on Today card') : fail('no power-up inventory');
+  (await page.$$eval('.tdfrz svg', a => a.length)) === 3 ? ok('power-up inventory visible on Today card') : fail('no power-up inventory');
   txt.includes('unlock today') ? ok('chest locked at start') : fail('chest state wrong');
   (await page.$('#tdDaily')) ? ok('daily row clickable') : fail('no tdDaily');
 
@@ -609,7 +609,7 @@ const path = require('path');
   await page.waitForTimeout(2800);
   (await page.textContent('#screen-root')).includes('Who is training today')
     ? ok('signed-out boot shows the account chooser') : fail('no login screen');
-  (await page.textContent('.logincard')).includes('🔒') ? ok('protected account shows a lock') : fail('no lock badge');
+  (await page.textContent('.logincard')).includes('locked') ? ok('protected account shows a lock') : fail('no lock badge');
   await page.click('.logincard');
   await page.waitForTimeout(300);
   for (let i = 0; i < 5; i++) {

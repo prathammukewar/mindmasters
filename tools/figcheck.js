@@ -1,0 +1,20 @@
+/* Draws every packed diagram next to its original and reports any that differ.
+   node tools/figcheck.js <original part14_aops.js> */
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const bank = f => new Function(fs.readFileSync(f, 'utf8') + ';return { b: AOPS_BANK, g: typeof AOPS_GLYPHS === "undefined" ? [] : AOPS_GLYPHS };')();
+(async () => {
+  const a = bank(process.argv[2]), z = bank(path.resolve(__dirname, '..', 'part14_aops.js')), pairs = [];
+  for (const k of Object.keys(a.b)) a.b[k].forEach((q, i) => (q.figs || []).forEach((f, j) => { if (f.startsWith('<svg')) pairs.push([k + '#' + i + '/' + j, f, z.b[k][i].figs[j].replace(/ d='@(\d+)'/g, (m, n) => " d='" + z.g[+n] + "'")]); }));
+  const b = await chromium.launch(process.env.MM_CHROMIUM ? { executablePath: process.env.MM_CHROMIUM } : {}); const p = await b.newPage(); await p.setContent('<body></body>');
+  const out = [];
+  for (let i = 0; i < pairs.length; i += 40) out.push(...await p.evaluate(async list => {
+    const draw = s => new Promise((res, rej) => { const im = new Image(); im.onload = () => { const w = Math.min(900, Math.max(60, im.width * 2)), h = Math.max(1, Math.round(w * im.height / im.width)); const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h); res(x.getImageData(0, 0, w, h)); }; im.onerror = () => rej(new Error('bad svg')); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
+    const r = [];
+    for (const [id, s, t] of list) { try { const u = await draw(s), v = await draw(t); let big = 0, ink = 0; for (let k = 0; k < u.data.length; k += 4) { const d = Math.max(Math.abs(u.data[k] - v.data[k]), Math.abs(u.data[k + 1] - v.data[k + 1]), Math.abs(u.data[k + 2] - v.data[k + 2])); if (d > 90) big++; if (u.data[k] < 200) ink++; } r.push([id, big, ink]); } catch (e) { r.push([id, -1, 0]); } }
+    return r;
+  }, pairs.slice(i, i + 40)));
+  const bad = out.filter(([, big, ink]) => big < 0 || big > Math.max(6, ink * .01)).sort((x, y) => y[1] - x[1]);
+  console.log(out.length + ' diagrams compared, ' + bad.length + ' differ; largest difference elsewhere ' + Math.max(...out.filter(o => !bad.includes(o)).map(o => o[1])) + ' pixels');
+  bad.slice(0, 30).forEach(x => console.log(x.join('  ')));
+  await b.close(); process.exitCode = bad.length ? 1 : 0;
+})();

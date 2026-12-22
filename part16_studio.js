@@ -272,7 +272,7 @@ function showStudio() {
     const deal = (typeof dailyDeal === "function") ? dailyDeal() : null;
     const dealA = deal && ACC_DEFS.find(x => x.id === deal.id);
     panel = (dealA && !accIsOwned(dealA.id)
-      ? '<div class="dealbanner"><span style="font-size:17px">\ud83c\udff7\ufe0f</span><span style="flex:1"><b>Deal of the day:</b> ' + dealA.name +
+      ? '<div class="dealbanner">' + ico("tag", 18) + '<span style="flex:1"><b>Deal of the day:</b> ' + dealA.name +
         ' for <b style="color:var(--gold)">' + deal.price + '</b> <s style="color:var(--muted)">' + dealA.p + '</s> coins. A new deal arrives tomorrow.</span></div>'
       : '') + ACC_SLOTS.map(slot => {
       const items = ACC_DEFS.filter(a => a.slot === slot && (!a.hidden || accIsOwned(a.id)));
@@ -316,7 +316,7 @@ function showStudio() {
     '<div class="backrow"><button class="btn ghost small" id="backBtn">← Profile</button>' +
     '<div style="flex:1"><h1 class="title" style="font-size:21px">Avatar Studio</h1></div>' +
     '<div style="text-align:right"><div class="num" style="font-size:20px;font-weight:700;color:var(--gold)">' + (S.coins || 0) + '</div>' +
-    '<div style="font-size:10.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase">coins</div></div></div>' +
+    '<div style="font-size:12px;color:var(--muted)">coins</div></div></div>' +
 
     '<div class="stage" id="stage">' +
       '<div class="spin3d" id="spinner">' +

@@ -145,7 +145,7 @@ function homeTourSteps() {
     { sel: ".hero", title: "This is you", text: "Every solved problem earns XP toward the next level. Your math and chess ratings show how strong you are right now, and they climb as you win." },
     { sel: ".todaycard", title: "Your Today card", text: "A short checklist for today. Finish the Daily Challenge and solve ten problems to unlock a mystery chest." },
     { sel: "#trainMath", title: "One tap to train", text: "Train picks ten problems that match your rating, so a session is never too easy or too hard." },
-    { sel: "#goChess", title: "Chess is here", text: "Puzzles, drills against the engine, and full games. It has its own Train button." },
+    { sel: "#goChess", title: "Chess is here", text: "Puzzles, drills, and a full board for two players. It has its own Train button." },
     { sel: '#bottomnav button[data-nav="profile"]', title: "Your profile", text: "Your stats, your rating chart, settings like text size, and a backup of your progress. Anywhere in the app, rest on something or tap a small i to learn what it does." }
   ];
 }
@@ -160,6 +160,29 @@ function maybeHomeTour() {
   setTimeout(() => { if (document.querySelector(".todaycard") && !TOUR) startHomeTour(); }, 700);
 }
 
+
+/* what someone pasted, with any codes copied out of a link turned back into plain codes */
+function plainCodes(s) { return String(s).replace(/%2B/gi, "+").replace(/%2F/gi, "/").replace(/%3D/gi, "="); }
+function pastedCodes(id) { return plainCodes(document.getElementById(id).value); }
+/* a scrolling panel over the page; Close, Escape or a tap outside puts it away */
+function openPanel(html) {
+  const ov = document.createElement("div");
+  ov.className = "mmodal";
+  ov.innerHTML = '<div class="mbox panel" role="dialog" aria-modal="true">' + html + '<div class="mrow"><button class="btn ghost small" data-close>Close</button></div></div>';
+  dialogOn(ov, ov.querySelector("[data-close]"));
+  ov.querySelector("[data-close]").addEventListener("click", ov.closeDialog);
+  return ov;
+}
+/* shared by every dialog: focus moves in, Escape and the backdrop close it, focus returns */
+function dialogOn(ov, first) {
+  const back = document.activeElement;
+  const key = e => { if (e.key === "Escape") { e.preventDefault(); ov.closeDialog(); } };
+  ov.closeDialog = () => { document.removeEventListener("keydown", key); ov.remove(); if (back && back.isConnected) back.focus({ preventScroll: true }); };
+  document.addEventListener("keydown", key);
+  ov.addEventListener("click", e => { if (e.target === ov) ov.closeDialog(); });
+  document.body.appendChild(ov);
+  if (first) first.focus({ preventScroll: true });
+}
 
 /* ---- sharing: a result, a rating, or an invitation ---- */
 function appShareUrl() {
@@ -194,12 +217,13 @@ function inviteShareText() {
 }
 
 /* ---- links that open straight into an assignment or a challenge ----
-   A link is the app address plus #a=<assignment code> or #c=<challenge code>.
+   A link is the app address plus #a=<assignment code>, #c=<challenge code> or
+   #s=<result code> (a student's finished assignment, opened by the teacher).
    The code rides in the fragment, so it never reaches a server. It waits in
    sessionStorage through sign-up or login, and opens from the home screen. */
 function deepLinkFor(kind, code) { return appShareUrl() + "#" + kind + "=" + encodeURIComponent(code); }
 function captureDeepLink() {
-  const m = String(location.hash || "").match(/^#(a|c)=(.+)$/);
+  const m = String(location.hash || "").match(/^#(a|c|s)=(.+)$/);
   if (!m) return false;
   let code;
   try { code = decodeURIComponent(m[2]); } catch (e) { return false; }
@@ -219,6 +243,9 @@ function deepLinkNote(where) {
   if (link.kind === "a") {
     const a = parseAssignmentCode(link.code);
     if (a) msg = "Your teacher sent you an assignment: <b>" + esc(a.title) + "</b>. " + next;
+  } else if (link.kind === "s") {
+    const su = parseSubmissionCode(link.code);
+    if (su) msg = "This link carries <b>" + esc(su.name) + "</b>'s assignment result. " + (where === "login" ? "Choose your teacher account to add it." : "It opens in the teacher account that set the assignment.");
   } else {
     const p = parseChallengeCode(link.code);
     if (p) msg = "<b>" + esc(p.name) + "</b> challenged you to five problems. " + next;
@@ -229,6 +256,7 @@ function consumeDeepLink() {
   const link = pendingDeepLink();
   if (!link || !S.name) return false;
   _ssDel("mm_link");
+  if (link.kind === "s") { toast("i", "That link is a result for a teacher. Open it in the teacher account that set the assignment."); return false; }
   if (link.kind === "a") {
     const a = parseAssignmentCode(link.code);
     if (!a) { toast("!", "That assignment link did not work. Ask your teacher to send it again."); return false; }
@@ -245,7 +273,9 @@ function initDeepLinks() {
   captureDeepLink();
   window.addEventListener("hashchange", () => {
     if (!captureDeepLink()) return;
-    if (typeof S === "undefined" || !S.name || Store.get("mm_role", "student") === "teacher") return;
+    if (typeof S === "undefined") return;
+    if (Store.get("mm_role", "student") === "teacher") { if (loadTS().name) consumeResultLink(); return; }
+    if (!S.name) return;
     if (document.querySelector(".quizhead")) { toast("i", "Link saved. It opens when you are back on the home screen."); return; }
     showHome();
   });

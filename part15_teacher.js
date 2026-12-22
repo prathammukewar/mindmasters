@@ -110,7 +110,7 @@ function showTeacherHome() {
   setRole("teacher");
   teacherShell(
     '<div class="backrow" style="align-items:center"><div style="flex:1">' +
-    '<h1 class="title">Your Classes</h1>' +
+    '<h1 class="title">Your classes</h1>' +
     '<p class="sub">Create a class, build assignments, and collect results.</p></div>' +
     '<button class="btn ghost small" id="acctBtn">Account</button>' +
     '<button class="btn ghost small" id="toStudent">Switch account</button></div>' +
@@ -130,6 +130,30 @@ function showTeacherHome() {
   document.getElementById("acctBtn").addEventListener("click", showPasswordSettings);
   document.getElementById("newClassBtn").addEventListener("click", showNewClass);
   document.querySelectorAll(".clsrow").forEach(el => el.addEventListener("click", () => showClass(el.dataset.cid)));
+  consumeResultLink();
+}
+/* a student's result arrived as a link: file it under the right assignment and show it */
+function consumeResultLink() {
+  const link = pendingDeepLink();
+  if (!link || link.kind !== "s") return false;
+  _ssDel("mm_link");
+  const su = parseSubmissionCode(link.code);
+  if (!su) { toast("!", "That result link did not work. Ask the student to send it again."); return false; }
+  const cls = loadTS().classes.find(c => asgById(c, su.asgId));
+  if (!cls) { toast("!", "That result belongs to an assignment that is not on this device."); return false; }
+  fileSubmission(cls, su);
+  saveTS();
+  toast("✓", esc(su.name) + "'s result added: " + su.score + " of " + su.total + ".");
+  showAssignment(cls.id, su.asgId);
+  return true;
+}
+/* keeps the newest result for each student */
+function fileSubmission(cls, su) {
+  cls.subs = cls.subs || {};
+  const box = cls.subs[su.asgId] = cls.subs[su.asgId] || {}, k = lbKeyOf(su.name);
+  if (box[k] && su.ts < (box[k].ts || "")) return false;
+  box[k] = su;
+  return true;
 }
 
 function showNewClass() {
@@ -247,6 +271,7 @@ function showBuilder(cid) {
         return '<div class="pickrow">' +
           '<div style="flex:1;min-width:0"><b style="font-size:13px">' + esc(refLabel(it)) + '</b>' +
           '<div style="font-size:11.5px;color:var(--muted)">rating ' + (it.er || 1200) + ' · ' + (it.type === "board" ? "chess" : item_kind(it)) + '</div></div>' +
+          '<button class="btn ghost small" data-view="' + esc(JSON.stringify([BLD.topicId, gi])) + '">View</button>' +
           '<button class="btn small ' + (picked ? "ghost" : "") + '" data-gi="' + gi + '">' + (picked ? "Remove" : "Add") + '</button>' +
           '</div>';
       }).join("") +
@@ -285,12 +310,14 @@ function showBuilder(cid) {
         const it = refItem(p);
         return '<div class="pickrow"><div style="flex:1;min-width:0;font-size:12.5px">' + esc(refLabel(it)) +
           ' <span style="color:var(--muted)">· ' + ((it && it.er) || 1200) + '</span></div>' +
+          '<button class="btn ghost small" data-view="' + esc(JSON.stringify(p)) + '">View</button>' +
           '<button class="btn ghost small" data-rm="' + i + '">Remove</button></div>';
       }).join("") + '</div>' : '') +
     '<div style="text-align:center;margin:14px 0">' +
       '<button class="btn gold" id="createAsg"' + (BLD.picks.length ? "" : " disabled") + '>Create Assignment</button>' +
     '</div>'
   );
+  bindProblemViews();
   const keep = () => { BLD.title = document.getElementById("asgTitle").value; BLD.due = document.getElementById("asgDue").value; };
   document.getElementById("backBtn").addEventListener("click", () => { BLD = null; showClass(cid); });
   document.getElementById("asgTitle").addEventListener("change", keep);
@@ -345,6 +372,22 @@ function showBuilder(cid) {
     else { toast("✓", "Assignment created."); done(); }
   });
 }
+/* read a problem, its answer and its solution before (or after) assigning it */
+function bindProblemViews() {
+  document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
+    const it = refItem(JSON.parse(b.dataset.view));
+    if (!it) return;
+    const ov = openPanel('<div class="viewq"><div class="sub" style="margin-bottom:8px">' + esc(refLabel(it)) + ' · rating ' + (it.er || 1200) + '</div>' +
+      (it.type === "board"
+        ? '<div class="puzzlegoal">' + esc(it.tag || "") + (it.q && !it.q.startsWith(it.tag) ? " · " + it.q : "") + '</div><div class="boardwrap"><div class="board"></div></div>'
+        : '<div class="qtext">' + fmt(it, it.q) + '</div>' +
+          (it.type === "mc" && it.choices && it.choices.some(c => String(c).length > 1) ? '<ol class="viewchoices" type="A">' + it.choices.map(c => '<li>' + esc(c) + '</li>').join("") + '</ol>' : '')) +
+      '<details><summary>Answer and solution</summary><div class="viewsol">' +
+        (it.type === "mc" ? '<p><b>Answer: ' + "ABCDE"[it.ci] + '</b></p>' : it.type === "num" ? '<p><b>Answer: ' + esc(it.answer) + '</b></p>' : '') + fmt(it, it.sol || "") + '</div></details></div>');
+    const bd = ov.querySelector(".board");
+    if (bd && it.fen) { const st = Engine.parse(it.fen); drawBoardEl(bd, st, { flip: st.turn === "b" }); }
+  }));
+}
 function item_kind(it) {
   return it.type === "mc" ? "multiple choice" : it.type === "num" ? "numeric answer" : "chess";
 }
@@ -376,7 +419,8 @@ function showAssignment(cid, aid) {
       a.probs.map((p, i) => {
         const it = refItem(p);
         return '<div class="pickrow"><span class="num" style="color:var(--muted);width:22px">' + (i + 1) + '</span>' +
-          '<div style="flex:1;font-size:12.5px">' + esc(refLabel(it)) + ' <span style="color:var(--muted)">· ' + ((it && it.er) || "?") + '</span></div></div>';
+          '<div style="flex:1;font-size:12.5px">' + esc(refLabel(it)) + ' <span style="color:var(--muted)">· ' + ((it && it.er) || "?") + '</span></div>' +
+          (it ? '<button class="btn ghost small" data-view="' + esc(JSON.stringify(p)) + '">View</button>' : '') + '</div>';
       }).join("") +
     '</div>' +
 
@@ -397,12 +441,13 @@ function showAssignment(cid, aid) {
       : '<div class="card" style="text-align:center;padding:18px"><p class="sub">No submissions yet.</p></div>') +
     asgAnalysisHtml(cls, a, subs) +
     '<div class="card" style="padding:14px 18px">' +
-      '<b style="font-size:13px">Add results by code</b>' +
+      '<b style="font-size:13px">Add results by code</b><p class="sub" style="font-size:12.5px;margin-top:3px">When a student sends you a result link, tapping it on this device adds the result for you.</p>' +
       '<textarea class="codebox" id="subInput" placeholder="Paste MMS1- codes from students, one or many" style="margin-top:8px"></textarea>' +
       '<button class="btn gold small" id="parseSubs" style="margin-top:8px">Add results</button>' +
     '</div>'
   );
   document.getElementById("backBtn").addEventListener("click", () => showClass(cid));
+  bindProblemViews();
   document.getElementById("refreshAsg").addEventListener("click", () => refreshAssignment(cid, aid));
   document.getElementById("copyAsgLink").addEventListener("click", () =>
     shareText("MindMasters assignment: " + a.title + (a.due ? ", due " + a.due : "") + ". Tap to open it: " + deepLinkFor("a", assignmentCode(cls, a)), a.title));
@@ -420,15 +465,13 @@ function showAssignment(cid, aid) {
     });
   });
   document.getElementById("parseSubs").addEventListener("click", () => {
-    const found = (document.getElementById("subInput").value.match(/MMS1-[A-Za-z0-9+/=]+-[a-z0-9]{4}/g)) || [];
+    const found = (pastedCodes("subInput").match(/MMS1-[A-Za-z0-9+/=]+-[a-z0-9]{4}/g)) || [];
     let added = 0, wrong = 0;
     for (const c of found) {
       const su = parseSubmissionCode(c);
       if (!su) { wrong++; continue; }
       if (su.asgId !== aid) { wrong++; continue; }
-      cls.subs = cls.subs || {}; cls.subs[aid] = cls.subs[aid] || {};
-      const k = lbKeyOf(su.name);
-      if (!cls.subs[aid][k] || su.ts >= (cls.subs[aid][k].ts || "")) { cls.subs[aid][k] = su; added++; }
+      if (fileSubmission(cls, su)) added++;
     }
     saveTS();
     if (added) toast("✓", added + (added === 1 ? " result added." : " results added."));
@@ -498,7 +541,7 @@ function showAssignmentsHome() {
   document.getElementById("backBtn").addEventListener("click", showHome);
   document.querySelectorAll(".asgcard").forEach(el => el.addEventListener("click", () => showAssignmentPlay(el.dataset.aid)));
   document.getElementById("parseAsg").addEventListener("click", () => {
-    const rawIn = document.getElementById("asgInput").value;
+    const rawIn = pastedCodes("asgInput");
     const bcodes = rawIn.match(/MMB1-[A-Za-z0-9+/=]+-[a-z0-9]{4}/g) || [];
     let redeemedN = 0;
     for (const c of bcodes) if (redeemBonus(c)) redeemedN++;
@@ -589,13 +632,16 @@ function showAssignmentReport(aid) {
       '<div class="mycode" style="text-align:left">' + code + '</div>' +
       '<p class="sub" style="margin-top:8px">' + (a.from === "cloud" && cloudCfgOk()
         ? 'Your result was sent to the Class Cloud. The code above is a backup you can send by hand.'
-        : 'Send this result code to your teacher.') + '</p>' +
+        : 'Send it to your teacher as a link, or copy the code above.') + '</p>' +
       '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px">' +
+        '<button class="btn gold small" id="sendSub">Send to teacher</button>' +
         '<button class="btn small" id="copySub">Copy result code</button>' +
         '<button class="btn ghost small" id="backAsg">Assignments</button>' +
       '</div>' +
     '</div>'
   );
+  document.getElementById("sendSub").addEventListener("click", () =>
+    shareText((S.name || "I") + " finished " + a.title + ": " + score + " of " + a.probs.length + ". Result for the teacher: " + deepLinkFor("s", code), a.title));
   document.getElementById("copySub").addEventListener("click", () => {
     const done = () => toast("✓", "Result code copied.");
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done).catch(() => fallbackCopy(code, done));

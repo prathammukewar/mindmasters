@@ -47,17 +47,42 @@ function texSegments(str) {
   return out;
 }
 
+/* a plain reading of a formula for screen readers, which cannot see KaTeX's drawing of it */
+const TEX_WORDS = { cdot: "times", times: "times", div: "divided by", pm: "plus or minus", leq: "is at most", le: "is at most", geq: "is at least", ge: "is at least",
+  neq: "is not equal to", ne: "is not equal to", angle: "angle", triangle: "triangle", degree: "degrees", circ: "degrees", pi: "pi", infty: "infinity", ldots: "and so on",
+  dots: "and so on", cdots: "and so on", equiv: "is congruent to", cong: "is congruent to", sim: "is similar to", perp: "is perpendicular to", parallel: "is parallel to",
+  sum: "sum", prod: "product", int: "integral", in: "in", cup: "union", cap: "intersection", to: "to", rightarrow: "to" };
+function texToSpeech(tex) {
+  let s = " " + tex + " ", prev;
+  s = s.replace(/\\(?:q?quad|allowbreak|displaystyle|textstyle|left|right|big+[lr]?|limits|nolimits|hfill)(?![a-zA-Z])|\\hspace\*?\{[^}]*\}|\\[,;:! ]/gi, " ")
+    .replace(/\\(?:begin|end)\{[^}]*\}(?:\{[^}]*\})?/g, " ").replace(/\\\\/g, ", ").replace(/&/g, " ");
+  do {
+    prev = s;
+    s = s.replace(/\\(?:text|textbf|textit|textrm|mathrm|mathbf|mathit|mbox|operatorname|boxed)\s*\{([^{}]*)\}/g, " $1 ")
+      .replace(/\\[dt]?frac\s*(\d)\s*(\d)/g, " $1 over $2 ").replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, " ($1) over ($2) ")
+      .replace(/\\[dt]?binom\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, " $1 choose $2 ")
+      .replace(/\\sqrt\s*\[([^\]]*)\]\s*\{([^{}]*)\}/g, " root $1 of ($2) ").replace(/\\sqrt\s*\{([^{}]*)\}/g, " square root of ($1) ")
+      .replace(/\\overline\s*\{([^{}]*)\}/g, " $1 bar ").replace(/\^\s*\{?\s*\\circ\s*\}?/g, " degrees ")
+      .replace(/\^\s*\{([^{}]*)\}/g, " to the power $1 ").replace(/_\s*\{([^{}]*)\}/g, " sub $1 ").replace(/\{([^{}\\]*)\}/g, " $1 ");
+  } while (s !== prev);
+  return s.replace(/\^\s*2(?!\d)/g, " squared ").replace(/\^\s*3(?!\d)/g, " cubed ").replace(/\^/g, " to the power ").replace(/_/g, " sub ")
+    .replace(/\\([a-zA-Z]+)/g, (m, w) => " " + (TEX_WORDS[w] || w) + " ").replace(/[\\{}$~]/g, " ").replace(/\(\s*([\w.]+)\s*\)/g, "$1")
+    .replace(/</g, " is less than ").replace(/>/g, " is greater than ").replace(/=/g, " equals ").replace(/"/g, "").replace(/\s+/g, " ").trim();
+}
+
 function texToHtml(str, katexObj, throwOnError) {
   const segs = texSegments(str);
   let html = "";
   for (const seg of segs) {
     if (seg.math) {
       // the text was HTML-escaped at build time; undo entities inside math before KaTeX
-      const raw = seg.s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-      html += katexObj.renderToString(raw, {
+      let raw = seg.s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+      // a row of answer choices is one long formula: let it wrap at the gaps on a narrow screen
+      if (!seg.display && raw.indexOf("\\begin") < 0) raw = raw.replace(/\\q?quad(?![a-zA-Z])|\\hspace\*?\{[^}]*\}/g, "$&\\allowbreak ");
+      html += '<span role="math" aria-label="' + texToSpeech(raw) + '">' + katexObj.renderToString(raw, {
         throwOnError: !!throwOnError, displayMode: !!seg.display,
         strict: "ignore", output: "html"
-      });
+      }) + "</span>";
     } else {
       html += seg.s.replace(/\\\$/g, "$").replace(/\\%/g, "%").replace(/\n/g, "<br>");
     }
