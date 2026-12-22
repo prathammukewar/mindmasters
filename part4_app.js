@@ -918,12 +918,11 @@ function fmt(item, str) {
   if (item && item.figs) {
     out = out.replace(/⟦FIG(\d+)⟧/g, (m, i) => {
       const f = figSvg(item.figs[+i]);
-      const wm = f.match(/<svg[^>]*?width='([0-9.]+)pt'/);
+      const wm = f.match(/<svg[^>]*?width=['"]([0-9.]+)/);
       const wpt = wm ? parseFloat(wm[1]) : 0;
-      if (wpt && wpt < 30) return '<div class="asyfig asyfig-inline">' + f + '</div>';   // tiny inline symbol: keep natural size
       // real diagrams display at about 1.6 times their natural size, clamped for phones and desktops
       const px = wpt ? Math.round(Math.min(470, Math.max(250, wpt * 1.333 * 1.6))) : (f.indexOf("<img") >= 0 ? 430 : 0);
-      return '<div class="asyfig asyfig-zoom" title="Tap to enlarge"' + (px ? ' style="width:min(96%,' + px + 'px)"' : '') + '>' + f + '</div>';
+      return '<div class="asyfig asyfig-zoom" role="button" tabindex="0" title="Tap to enlarge"' + (px ? ' style="width:min(96%,' + px + 'px)"' : '') + '>' + f + '</div>';
     });
   }
   return out;
@@ -3220,8 +3219,10 @@ document.addEventListener("click", e => {
   ov.addEventListener("click", () => ov.remove());
 });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { const z = document.getElementById("figZoom"); if (z) z.remove(); }
-});
+  const z = document.getElementById("figZoom");
+  if (z && (e.key === "Escape" || e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); z.remove(); }
+  else if (!z && (e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("asyfig-zoom")) { e.preventDefault(); e.stopPropagation(); e.target.click(); }
+}, true);
 
 /* ================= BOOT ================= */
 if (typeof katex === "undefined") {

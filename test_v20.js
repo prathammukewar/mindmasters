@@ -568,18 +568,6 @@ const path = require('path');
   await page.click('#figZoom');
   await page.waitForTimeout(300);
   (await page.$('#figZoom')) ? fail('zoom did not close') : ok('tap closes the zoom');
-  const inl = await page.evaluate(() => {
-    // tiny inline symbols must NOT be blown up
-    let tiny = null;
-    for (const arr of Object.values(AOPS_BANK)) for (const p of arr) {
-      if (!tiny && p.figs && p.figs.some(f => { const m = String(f).match(/<svg[^>]*?width='([0-9.]+)pt'/); return m && parseFloat(m[1]) < 20; })) tiny = p;
-    }
-    if (!tiny) return { skip: true };
-    const html = fmt(tiny, tiny.q);
-    return { inline: html.includes('asyfig-inline'), zoomed: false };
-  });
-  (inl.skip || inl.inline) ? ok('tiny inline symbols keep their natural size') : fail('inline: ' + JSON.stringify(inl));
-
   // ---- accounts and login ----
   const acct = await page.evaluate(() => {
     const us = Object.values(authUsers());

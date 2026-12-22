@@ -128,6 +128,17 @@ const path = require('path'), fs = require('fs'), http = require('http');
     r = await ph.evaluate(() => ({ next: Math.round(document.getElementById('nextBtn').getBoundingClientRect().bottom), nav: Math.round(document.getElementById('bottomnav').getBoundingClientRect().top) }));
     check(r.next <= r.nav, 'after an answer on a phone, the solution and the Next button scroll into view above the menu', r); await ph.close(); }
 
+  // ---- diagrams: every letter is there, and none is so small that its letters cover it ----
+  r = await p.evaluate(() => { let n = 0; const lost = [], small = []; Object.values(AOPS_BANK).forEach(l => l.forEach(q => (q.figs || []).forEach(f => { if (!/^\s*<svg/.test(f)) return; n++;
+      const s = figSvg(f), at = (q.q.match(/\[[^\]]*#\d+\]/) || ['?'])[0], ids = new Set([...s.matchAll(/ id=['"]([^'"]+)/g)].map(m => m[1]));
+      if ([...s.matchAll(/(?:href=['"]#|url\(#)([^'")]+)/g)].some(m => !ids.has(m[1]))) lost.push(at);
+      const [, w, h] = s.match(/<svg[^>]*?width=['"]([\d.]+)[^>]*?height=['"]([\d.]+)/) || [0, 0, 0]; if (Math.max(w, h) < (/<use/.test(s) ? 50 : 30)) small.push(at + ' ' + w); }))); return { n, lost: lost.slice(0, 5), small: small.slice(0, 5) }; });
+  check(r.n > 500 && !r.lost.length && !r.small.length, 'every drawn diagram has all its letters and is drawn big enough to read', r);
+  r = await p.evaluate(async () => { const gi = topicItems('amc8').findIndex(q => /2015 AMC 8 · #12\]/.test(q.q)); Q = { topicId: 'amc8', entries: [{ item: topicItems('amc8')[gi], gi }], i: 0, target: 1, correctThisRun: 0, xpThisRun: 0, eloStart: 800, lesson: '', name: 'Fig', icon: '', track: 'math', isDaily: false }; renderQuestion(false); await new Promise(z => setTimeout(z, 200));
+    const f = document.querySelector('.asyfig-zoom'); f.focus(); const press = key => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); const w = f.getBoundingClientRect().width;
+    press('Enter'); const open = !!document.getElementById('figZoom'); press('Enter'); return { w: Math.round(w), open, shut: !document.getElementById('figZoom'), still: !!document.querySelector('.choice:not([disabled])') }; });
+  check(r.w >= 250 && r.w <= 470 && r.open && r.shut && r.still, 'the cube in 2015 AMC 8 #12 shows at a sensible size, and Enter opens and closes the large view', r);
+
   // ---- no emoji in the interface (faces are the exception) ----
   r = await p.evaluate(() => { const bad = {}; const look = n => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style,.av,.avatar-pick,.shopitem,.loginav,#heroAv,.confetti').forEach(x => x.remove()); const m = c.textContent.match(/[\u{1F000}-\u{1FAFF}\u2600-\u2604\u2606-\u26FF\u2702\u2728\u2744\u2B50]/gu); if (m) bad[n] = m.join(''); }; Q = null; showHome(); look('home'); showTrack('math'); look('math'); showTrack('chess'); look('chess'); showProfile(); look('profile'); showBadges(); look('badges'); showBattle(); look('battle'); showDuelSetup(); look('duel'); showAssignmentsHome(); look('assignments'); return bad; });
   check(!Object.keys(r).length, 'no emoji left in the interface', r);

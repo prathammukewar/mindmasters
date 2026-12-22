@@ -1,11 +1,15 @@
-/* Draws every packed diagram next to its original and reports any that differ. Both are softened a
+/* Draws every packed diagram next to its original and reports any that differ. Figures that were drawn
+   again at a readable size (another viewBox) are counted, not compared; test_v27 checks those. Both are softened a
    little first: rounding moves a thin line by a hundredth of a point, which is not a difference anyone can see.
    node tools/figcheck.js <original part14_aops.js> */
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const bank = f => new Function(fs.readFileSync(f, 'utf8') + ';return { b: AOPS_BANK, g: typeof AOPS_GLYPHS === "undefined" ? [] : AOPS_GLYPHS };')();
 (async () => {
-  const a = bank(process.argv[2]), z = bank(path.resolve(__dirname, '..', 'part14_aops.js')), pairs = []; let all = 0, same = 0;
-  for (const k of Object.keys(a.b)) a.b[k].forEach((q, i) => (q.figs || []).forEach((f, j) => { all++; if (/^\s*<svg/.test(f)) pairs.push([k + '#' + i + '/' + j, f.trim(), z.b[k][i].figs[j].trim().replace(/ d='@(\d+)'/g, (m, n) => " d='" + z.g[+n] + "'")]); }));
+  const a = bank(process.argv[2]), z = bank(path.resolve(__dirname, '..', 'part14_aops.js')), pairs = []; let all = 0, redrawn = 0;
+  const box = s => (s.match(/viewBox=['"]([^'"]*)/) || [])[1];
+  // the originals point at their letters with a doubled prefix, so no letter ever showed
+  const mend = s => s.replace(/#(af\d+_)\1/g, '#$1');
+  for (const k of Object.keys(a.b)) a.b[k].forEach((q, i) => (q.figs || []).forEach((f, j) => { all++; if (!/^\s*<svg/.test(f)) return; if (box(f) !== box(z.b[k][i].figs[j])) { redrawn++; return; } pairs.push([k + '#' + i + '/' + j, mend(f.trim()), z.b[k][i].figs[j].trim().replace(/ d='@(\d+)'/g, (m, n) => " d='" + z.g[+n] + "'")]); }));
   // ten copies with one letter taken out: the comparison has to notice every one of them
   const control = pairs.filter(x => /<use [^>]*\/>/.test(x[1])).slice(0, 10).map(x => ['control ' + x[0], x[1], x[1].replace(/<use [^>]*\/>/, '')]);
   pairs.push(...control);
@@ -22,7 +26,7 @@ const bank = f => new Function(fs.readFileSync(f, 'utf8') + ';return { b: AOPS_B
   const ctl = out.splice(-control.length), seen = ctl.filter(x => x[1] > 6).length;
   console.log(seen + ' of ' + control.length + ' control copies with a missing letter were caught (pixels changed: ' + ctl.map(x => x[1]).join(', ') + ')');
   const bad = out.filter(([, big, ink]) => big < 0 || big > 6).sort((x, y) => y[1] - x[1]);
-  console.log(out.length + ' drawn diagrams compared (' + (all - out.length) + ' of ' + all + ' figures are photos), ' + bad.length + ' differ; largest difference elsewhere ' + Math.max(...out.filter(o => !bad.includes(o)).map(o => o[1])) + ' pixels over the line, strongest ' + Math.max(...out.map(o => o[2])) + ' of 255');
+  console.log(out.length + ' drawn diagrams compared (' + redrawn + ' drawn again, ' + (all - out.length - redrawn) + ' of ' + all + ' are photos), ' + bad.length + ' differ; largest difference elsewhere ' + Math.max(...out.filter(o => !bad.includes(o)).map(o => o[1])) + ' pixels over the line, strongest ' + Math.max(...out.map(o => o[2])) + ' of 255');
   bad.slice(0, 30).forEach(x => console.log(x.join('  ')));
-  await b.close(); process.exitCode = bad.length || out.length < 500 || seen < control.length || !control.length ? 1 : 0;
+  await b.close(); process.exitCode = bad.length || out.length < 390 || redrawn > 145 || seen < control.length || !control.length ? 1 : 0;
 })();
