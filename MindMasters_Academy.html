@@ -106,7 +106,7 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 
 /* ---------- welcome ---------- */
 p.trustline{font-size:13px;margin:12px auto 0;max-width:400px;}
-#welcome .lead{font-size:16px;color:var(--ink);margin-top:8px;}
+#welcome .lead{font-size:16px;color:var(--ink);margin-top:8px;text-wrap:balance;}
 p.earlynote{font-size:12.5px;margin-top:14px;}
 .trustline a{color:var(--gold);font-weight:700;}
 #welcome{text-align:center;padding-top:40px;}
@@ -2973,7 +2973,7 @@ function buildTodayCard() {
         '<span class="tdgo" style="color:var(--gold)">Repair · 200 coins, today only ›</span></div>'
     : "";
   const freezeBtn = (S.freezes || 0) < 2
-    ? ' <button class="btn ghost small" id="tdFreeze" style="padding:4px 10px;font-size:11.5px" data-tip="Buy a streak freeze for 150 coins. It protects your streak on one day you miss">Freeze<span class="fzp"> · 150</span></button>' : "";
+    ? ' <button class="btn ghost small" id="tdFreeze" style="padding:4px 10px;font-size:11.5px" data-tip="Buy a streak freeze for 150 coins. It protects your streak on one day you miss">Freeze<span class="fzp">· 150</span></button>' : "";
   return repair +
     '<div id="annSlot">' + annBannerHtml() + '</div>' +
     '<div class="card todaycard">' +
@@ -5669,7 +5669,9 @@ function renderTopbar() {
 }
 function setNav(active) {
   document.querySelectorAll("#bottomnav button").forEach(b => {
-    b.classList.toggle("active", b.dataset.nav === active);
+    const on = b.dataset.nav === active;
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
 }
 document.getElementById("bottomnav").addEventListener("click", e => {
@@ -6938,6 +6940,7 @@ function bindTestDraftCard(after) {
   if (drop) drop.addEventListener("click", () => askConfirm("Discard this test?", "The answers you have given so far are thrown away and nothing is scored.", "Discard", () => { S.testDraft = null; T = null; save(); after(); }));
 }
 function showTestPicker(topicId) {
+  setNav("math");
   const src = topicSrc(topicId);
   const list = (window.CONTESTS && CONTESTS[topicId]) || [];
   setScreen(
@@ -6964,6 +6967,7 @@ function showTestPicker(topicId) {
 }
 
 function openTest(topicId, contest, draft) {
+  setNav("math");
   const items = topicItems(topicId);
   T = {
     topicId, contest, i: draft ? Math.min(draft.i || 0, contest.probs.length - 1) : 0, done: false,

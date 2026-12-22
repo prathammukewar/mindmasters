@@ -817,7 +817,9 @@ function renderTopbar() {
 }
 function setNav(active) {
   document.querySelectorAll("#bottomnav button").forEach(b => {
-    b.classList.toggle("active", b.dataset.nav === active);
+    const on = b.dataset.nav === active;
+    b.classList.toggle("active", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
 }
 document.getElementById("bottomnav").addEventListener("click", e => {
@@ -2086,6 +2088,7 @@ function bindTestDraftCard(after) {
   if (drop) drop.addEventListener("click", () => askConfirm("Discard this test?", "The answers you have given so far are thrown away and nothing is scored.", "Discard", () => { S.testDraft = null; T = null; save(); after(); }));
 }
 function showTestPicker(topicId) {
+  setNav("math");
   const src = topicSrc(topicId);
   const list = (window.CONTESTS && CONTESTS[topicId]) || [];
   setScreen(
@@ -2112,6 +2115,7 @@ function showTestPicker(topicId) {
 }
 
 function openTest(topicId, contest, draft) {
+  setNav("math");
   const items = topicItems(topicId);
   T = {
     topicId, contest, i: draft ? Math.min(draft.i || 0, contest.probs.length - 1) : 0, done: false,
