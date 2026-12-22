@@ -52,7 +52,7 @@ const path = require('path'), fs = require('fs'), http = require('http');
     renderQuestion(false); grade(true, Q.entries[0].item);
     return { total, listed, uniq, done: trackStats('math').done, places: UID_INDEX[uid].length };
   });
-  check(r.total === r.uniq && r.total < r.listed && r.total > 9000 && r.done === 1 && r.places > 1, 'the math total counts different problems (' + r.total + '), and solving one shared by ' + r.places + ' arenas counts once', r);
+  check(r.total === r.uniq && r.total < r.listed && r.total > 8400 && r.total < 8600 && r.done === 1 && r.places > 1, 'the math total counts different problems (' + r.total + '), and solving one shared by ' + r.places + ' arenas counts once', r);
   r = await p.evaluate(() => { const f = n => topicItems('amc8').find(q => q.q.includes('[2006 AMC 8 · #' + n + ']')).uid; return [f(14), f(15), f(16)]; });
   check(new Set(r).size === 3, 'three problems about one story are three problems', r);
   r = await p.evaluate(() => { const it = topicItems('amc8')[7]; S.reviewQueue = { 999999: { t: 'amc8', gi: 7, track: 'math', due: '2020-01-01' } }; const d = reviewDue(); return { n: d.length, uid: d[0] && d[0].uid === it.uid, key: !!S.reviewQueue[it.uid], old: !!S.reviewQueue[999999] }; });
@@ -145,6 +145,18 @@ const path = require('path'), fs = require('fs'), http = require('http');
   r = await p.evaluate(() => { const all = Object.values(CONTESTS).flat(); const t = MATH_TOPICS.find(x => x.id === 'aime').problems; return { n: all.length, short: all.filter(c => c.probs.length !== c.expected).map(c => c.name), len: t.length, y24: t.slice(29, 56).map(q => q.answer).join(), vague: t.filter(q => /AIME 2024/.test(q.q)).length }; });
   check(r.n === 193 && !r.short.length, 'all 193 practice tests have every problem', JSON.stringify([r.n, r.short]));
   check(r.len === 1020 && !r.vague && r.y24 === '204,113,371,385,110,104,721,25,809,116,104,294,540,197,480,73,468,23,321,211,236,45,33,80,55,699,902', 'the 2024 AIME problems kept their places, so old progress still points at the right ones', JSON.stringify(r));
+
+  r = await p.evaluate(() => { const at = (id, l) => { const t = MATH_TOPICS.find(x => x.id === id); const i = t.problems.findIndex(q => q.q.includes('[' + l + ']')); return [t.problems[i], i]; };
+    const same = (a, b) => at(...a)[0].uid === at(...b)[0].uid;
+    return { yes: [same(['amc10', '2015 AMC 10B · #1'], ['amc12', '2015 AMC 12B · #1']), same(['amc10', '2011 AMC 10A · #22'], ['amc12', '2011 AMC 12A · #16']), same(['amc10', '2004 AMC 10A · #9'], ['amc12', '2004 AMC 12A · #8'])],
+      no: [same(['amc10', '2012 AMC 10B · #9'], ['amc12', '2012 AMC 12B · #5']), same(['amc8', '2006 AMC 8 · #14'], ['amc8', '2006 AMC 8 · #16']), MATH_TOPICS.find(x => x.id === 'olymp').problems[439].uid === MATH_TOPICS.find(x => x.id === 'olymp').problems[440].uid],
+      clash: TWINS.filter(g => { const v = new Set(g.split(' ').map(r => { const [t, i] = r.split('#'); const q = MATH_TOPICS.find(x => x.id === t).problems[+i]; return q.type === 'mc' ? 'L' + q.ci : 'N' + q.answer; })); return [...v].filter(x => x[0] === 'L').length > 1; }).slice(0, 5) }; });
+  check(r.yes.every(Boolean) && !r.no.some(Boolean) && !r.clash.length, 'copies of a problem are recognised, and look-alikes with a different question are not', JSON.stringify(r));
+  { const q = await fresh(); await q.goto(FILE); await q.fill('#nameInput', 'Old'); await q.click('#startBtn'); await q.waitForTimeout(400);
+    const pos = await q.evaluate(() => { const t = MATH_TOPICS.find(x => x.id === 'amc10'), i = t.problems.findIndex(z => z.q.includes('[2015 AMC 10B · #1]')); S.onboarded = 1; S.progress = { amc10: { correct: { [i]: true }, attempted: { [i]: true } } }; delete S.copies; save(); return i; });
+    await q.reload(); await q.waitForFunction(() => window.CONTESTS && typeof S !== 'undefined' && S.name === 'Old');
+    r = await q.evaluate(i => { const u = MATH_TOPICS.find(x => x.id === 'amc10').problems[i].uid; return { ok: UID_INDEX[u].length > 1 && UID_INDEX[u].every(([t, g]) => prog(t).correct[g]), again: trainPool('math', false).some(e => e.item.uid === u), stamp: S.copies === DIFFERENT_MATH }; }, pos);
+    check(r.ok && !r.again && r.stamp, 'a problem solved in an older save counts for its copies and is not served again', JSON.stringify(r)); await q.context().close(); }
 
   // ---- no emoji in the interface (faces are the exception) ----
   r = await p.evaluate(() => { const bad = {}; const look = n => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style,.av,.avatar-pick,.shopitem,.loginav,#heroAv,.confetti').forEach(x => x.remove()); const m = c.textContent.match(/[\u{1F000}-\u{1FAFF}\u2600-\u2604\u2606-\u26FF\u2702\u2728\u2744\u2B50]/gu); if (m) bad[n] = m.join(''); }; Q = null; showHome(); look('home'); showTrack('math'); look('math'); showTrack('chess'); look('chess'); showProfile(); look('profile'); showBadges(); look('badges'); showBattle(); look('battle'); showDuelSetup(); look('duel'); showAssignmentsHome(); look('assignments'); return bad; });

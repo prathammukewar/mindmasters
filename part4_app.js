@@ -293,35 +293,18 @@
   // shared problem identity: solving a problem anywhere credits every bank that contains it
   window.UID_INDEX = {};
   let uidSeq = 0;
-  const untag = q => String(q).replace(/^\s*<b>\[[^\]]*\]<\/b>\s*/, "");
-  // the letters and digits of a question, without its tag, formatting or answer choices
-  const bareText = q => {
-    let s = untag(q);
-    const m = s.search(/\(\s*(?:\\[a-z]+\{)?\s*A\s*\}?\s*\)/);
-    if (m > 30) s = s.slice(0, m);
-    return s.replace(/&[a-z]+;/g, "").replace(/<[^>]+>|\u27E6FIG\d+\u27E7|\\[a-zA-Z]+/g, " ").toLowerCase().replace(/[^a-z0-9]+/g, "");
-  };
-  /* Two problems that open the same way are the same problem only when the rest agrees too.
-     A contest can hang three questions on one story, so the opening alone is not enough. */
-  const sameProblem = (p, q) => {
-    const a = bareText(p.q), b = bareText(q.q);
-    if (a === b || p.type !== q.type) return true;   // a typed-answer copy of a multiple choice problem
-    if ((p.type === "mc" ? p.ci : String(p.answer)) !== (q.type === "mc" ? q.ci : String(q.answer))) return false;
-    const n = Math.max(a.length, b.length), k = Math.min(a.length, b.length);
-    let i = 0, j = 0;
-    while (i < k && a[i] === b[i]) i++;
-    while (j < k - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
-    return n - i - j <= Math.min(24, n * 0.1);
-  };
-  const byOpening = {};
+  // TWINS (part23_twins.js, written by tools/twins.js) lists the problems that sit in the banks more than once
+  const firstOf = new Map();
+  TWINS.forEach(g => {
+    const copies = g.split(" ").map(r => { const [tid, i] = r.split("#"); return MATH_TOPICS.find(t => t.id === tid).problems[+i]; });
+    copies.forEach(p => firstOf.set(p, copies[0]));
+  });
+  const byFen = {};
   const register = (tid, arr) => {
     arr.forEach((p, gi) => {
       if (!p.uid) {
-        const key = p.fen ? "F" + p.fen : "Q" + untag(p.q).slice(0, 140);
-        const group = byOpening[key] = byOpening[key] || [];
-        const twin = group.find(o => p.fen || sameProblem(o, p));
-        p.uid = twin ? twin.uid : ++uidSeq;
-        if (!twin) group.push(p);
+        const first = p.fen ? byFen[p.fen] = byFen[p.fen] || p : firstOf.get(p) || p;
+        p.uid = first.uid = first.uid || ++uidSeq;
       }
       (UID_INDEX[p.uid] = UID_INDEX[p.uid] || []).push([tid, gi]);
     });
@@ -455,6 +438,17 @@ if (((S.tryFirst || 0) + (S.trySecond || 0) + (S.tryFailed || 0) + (S.tryQuit ||
   S.tryFirst = S.correctTotal || 0;
   S.tryQuit = Math.max(0, (S.answeredTotal || 0) - (S.correctTotal || 0));
 }
+// A problem solved before its copies were known counts for every copy. Runs again only when the list of copies changes.
+(function creditCopies() {
+  if (S.copies === DIFFERENT_MATH) return;
+  MATH_TOPICS.forEach(t => {
+    const done = S.progress && S.progress[t.id] && S.progress[t.id].correct;
+    Object.keys(done || {}).forEach(gi => {
+      if (t.problems[gi]) UID_INDEX[t.problems[gi].uid].forEach(([tid, i]) => { const p = prog(tid); p.correct[i] = true; p.attempted[i] = true; });
+    });
+  });
+  S.copies = DIFFERENT_MATH;
+})();
 function save() { Store.set("mm_state", S); }
 function earnCoins(n) { S.coins = (S.coins || 0) + n; S.coinsEarned = (S.coinsEarned || 0) + n; }
 function frCls() { return S.frame && S.frame !== "none" ? " fr-" + S.frame : ""; }

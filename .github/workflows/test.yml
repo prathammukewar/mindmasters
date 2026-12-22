@@ -17,7 +17,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: The committed build matches the source
-        run: python3 assemble.py && git diff --exit-code --stat
+        run: node tools/twins.js && python3 assemble.py && git diff --exit-code --stat
       - name: Suites
         run: |
           failed=0
