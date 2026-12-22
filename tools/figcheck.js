@@ -7,9 +7,10 @@ const bank = f => new Function(fs.readFileSync(f, 'utf8') + ';return { b: AOPS_B
 (async () => {
   const a = bank(process.argv[2]), z = bank(path.resolve(__dirname, '..', 'part14_aops.js')), pairs = []; let all = 0, redrawn = 0;
   const box = s => (s.match(/viewBox=['"]([^'"]*)/) || [])[1];
+  const raised = ['amc8#22', 'amc8#466'];   // letters that were hidden under a filled shape, now on top of it
   // the originals point at their letters with a doubled prefix, so no letter ever showed
   const mend = s => s.replace(/#(af\d+_)\1/g, '#$1');
-  for (const k of Object.keys(a.b)) a.b[k].forEach((q, i) => (q.figs || []).forEach((f, j) => { all++; if (!/^\s*<svg/.test(f)) return; if (box(f) !== box(z.b[k][i].figs[j])) { redrawn++; return; } pairs.push([k + '#' + i + '/' + j, mend(f.trim()), z.b[k][i].figs[j].trim().replace(/ d='@(\d+)'/g, (m, n) => " d='" + z.g[+n] + "'")]); }));
+  for (const k of Object.keys(a.b)) a.b[k].forEach((q, i) => (q.figs || []).forEach((f, j) => { all++; if (!/^\s*<svg/.test(f)) return; if (box(f) !== box(z.b[k][i].figs[j]) || raised.includes(k + '#' + i)) { redrawn++; return; } pairs.push([k + '#' + i + '/' + j, mend(f.trim()), z.b[k][i].figs[j].trim().replace(/ d='@(\d+)'/g, (m, n) => " d='" + z.g[+n] + "'")]); }));
   // ten copies with one letter taken out: the comparison has to notice every one of them
   const control = pairs.filter(x => /<use [^>]*\/>/.test(x[1])).slice(0, 10).map(x => ['control ' + x[0], x[1], x[1].replace(/<use [^>]*\/>/, '')]);
   pairs.push(...control);
