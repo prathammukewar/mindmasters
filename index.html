@@ -105,9 +105,9 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .section-label{font-family:var(--display);font-size:15px;font-weight:600;color:var(--ink);margin:24px 0 10px;}
 
 /* ---------- welcome ---------- */
-.trustline{font-size:13px;margin:12px auto 0;max-width:400px;}
+p.trustline{font-size:13px;margin:12px auto 0;max-width:400px;}
 #welcome .lead{font-size:16px;color:var(--ink);margin-top:8px;}
-.earlynote{font-size:12.5px;margin-top:14px;}
+p.earlynote{font-size:12.5px;margin-top:14px;}
 .trustline a{color:var(--gold);font-weight:700;}
 #welcome{text-align:center;padding-top:40px;}
 #welcome .biglogo{font-size:64px;margin-bottom:10px;}
@@ -149,11 +149,6 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .track .trainrow{margin-top:12px;display:flex;align-items:center;gap:10px;}
 .track .trainnote{font-size:11.5px;color:var(--muted);}
 
-.daily{display:flex;align-items:center;gap:14px;background:#221d10;border:1px solid #54471f;}
-.daily .dico{font-size:34px;}
-.daily h4{font-size:15px;font-weight:700;color:var(--gold);}
-.daily p{font-size:12.5px;color:var(--muted);margin-top:2px;}
-.daily .btn{margin-left:auto;flex-shrink:0;}
 
 /* ---------- update bar (new version downloaded by the service worker) ---------- */
 #updbar{
@@ -316,7 +311,6 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 
 /* ---------- results ---------- */
 .results{text-align:center;padding:30px 18px;}
-.results .bigemoji{font-size:60px;animation:pop .5s;}
 .results h2{font-size:26px;font-weight:700;margin:10px 0 4px;}
 .results .score{font-size:16px;color:var(--muted);}
 .results .rewards{display:flex;gap:12px;justify-content:center;margin:20px 0;flex-wrap:wrap;}
@@ -357,7 +351,7 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .badge .bico{font-size:36px;}
 .badge h5{font-size:13.5px;font-weight:700;margin:8px 0 3px;}
 .badge p{font-size:11.5px;color:var(--muted);line-height:1.4;}
-.badge.locked{filter:grayscale(1);}
+.badge.locked .bnext{color:var(--muted);}
 .badge.locked .bico{opacity:.4;}
 .badge.locked h5{color:var(--muted);}
 .badge.earned{border-color:#54471f;background:#211d12;}
@@ -425,7 +419,9 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .subcell{width:13px;height:13px;border-radius:3px;display:inline-block;}
 .subcell.ok{background:var(--green);}
 .subcell.no{background:#4a3034;border:1px solid var(--red);}
-.roleseg{display:flex;gap:8px;justify-content:center;margin-bottom:16px;}
+.roleseg{display:flex;gap:8px;justify-content:center;margin:20px 0 16px;}
+#wBelow>div{margin-top:10px;}
+#wBelow>div:first-child{margin-top:20px;}
 .rolebtn{background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:99px;
   padding:9px 20px;font-size:13.5px;font-weight:600;font-family:inherit;}
 .rolebtn.sel{border-color:var(--gold);color:var(--gold);background:#26200f;}
@@ -471,7 +467,8 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 @keyframes floatup{0%{opacity:0;transform:translateY(12px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.1)}30%{transform:scale(1)}100%{opacity:0;transform:translateY(-70px)}}
 
 /* profile stats */
-.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:11px;}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;}
+.statgrid+.card{margin-top:12px;}
 .stattile{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;}
 .stattile .sv{font-size:23px;font-weight:700;}
 .stattile .sl{font-size:11px;color:var(--muted);font-weight:700;margin-top:3px;}
@@ -479,8 +476,6 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .lessonbox b{color:var(--ink);}
 
 /* ---------- image problems (AMC) ---------- */
-.imgbox{background:#fff;border-radius:12px;padding:14px 12px;margin-top:10px;}
-.imgbox img{width:100%;height:auto;display:block;}
 .asyfig{background:#fff;border-radius:10px;padding:10px;margin:10px auto;display:table;max-width:100%;overflow-x:auto;}
 .asyfig svg{max-width:min(100%,430px);height:auto;display:block;margin:0 auto;}
 .asyfig-zoom{display:block;cursor:zoom-in;padding:12px;}
@@ -503,12 +498,11 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
   #bottomnav button{flex:1;min-width:0;padding:8px 0 7px;}
   .statchips{flex-wrap:nowrap;gap:6px;}
   .statchips .chip{font-size:12px;padding:4px 9px;}
-  .statchips .chip.xp,#topbar .brand span:last-child{display:none;}
+  .statchips .chip.xp,.lvtitle,#topbar .brand span:last-child{display:none;}
   .lbinput,.codebox{font-size:16px;}
 }
 .choices.five{grid-template-columns:repeat(5,1fr);}
 .choices.five .choice{text-align:center;font-size:16px;font-weight:700;padding:12px 4px;}
-.contest-tag{font-size:12px;color:var(--muted);font-weight:700;}
 
 /* ---------- board upgrades: bubbles, slide, check ---------- */
 .sq.hint::after{content:'';position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(20,90,45,.55);box-shadow:0 0 0 2px rgba(255,255,255,.25) inset;}
@@ -529,7 +523,6 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .timerwrap>div{height:100%;border-radius:99px;background:var(--gold);transition:width .95s linear;}
 .timernum{text-align:center;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px;}
 .passcard{text-align:center;padding:44px 18px;}
-.passcard .bigemoji{font-size:56px;}
 .passcard h2{font-size:24px;font-weight:700;margin:12px 0 6px;}
 .duelsetup label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 6px;}
 .duelsetup input[type=text]{width:100%;padding:12px 15px;font-size:15px;font-weight:700;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);outline:none;}
@@ -560,6 +553,9 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .todaycard{padding:13px 18px 11px;}
 .todayhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
 .todaystreak{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;color:var(--muted);}
+.todayhead>b{white-space:nowrap;}
+.mathscroll{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}
+.chip:has(>span:empty){display:none;}
 .todaystreak>span{display:inline-flex;align-items:center;gap:4px;}
 .todaystreak .tdstreak{color:var(--orange);}
 .todayrow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid rgba(255,255,255,.05);font-size:13.5px;font-weight:600;}
@@ -590,6 +586,7 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 @keyframes chfade{from{opacity:0;}to{opacity:1;}}
 .chestwrap{position:relative;text-align:center;padding:30px 40px;}
 .chestsvg{position:relative;z-index:2;animation:chestshake .32s ease-in-out 3;}
+.chestsvg{overflow:visible;}
 .chestov.open .chestsvg{animation:none;}
 @keyframes chestshake{0%,100%{transform:rotate(0);}25%{transform:rotate(-7deg);}75%{transform:rotate(7deg);}}
 .clid{transform-origin:18px 46px;transition:transform .5s cubic-bezier(.34,1.56,.64,1);}
@@ -708,7 +705,7 @@ table.rpt{width:100%;border-collapse:collapse;margin-top:8px;}
       '<h1>MindMasters Academy</h1>' +
       '<p class="sub lead">Contest math and chess puzzles, picked for your level</p>' +
       (o.editing ? '' :
-        '<p class="sub trustline">I coach North South Foundation math and CheckMates chess, and I built this for my own students. It is free, and nothing you do here leaves this device.' +
+        '<p class="sub trustline">I coach North South Foundation math and CheckMates chess, and I built this for my own students. It is free, and your work stays on this device unless you share it.' +
           (o.about ? ' <a href="about/" id="aboutLink">More about it</a>' : '') + '</p>' +
         '<div class="roleseg" role="group" aria-label="Who is signing up">' +
           '<button class="rolebtn' + (student ? ' sel' : '') + '" data-role="student" aria-pressed="' + student + '">I am a student</button>' +
@@ -790,7 +787,7 @@ table.rpt{width:100%;border-collapse:collapse;margin-top:8px;}
 <div id="bottomnav" class="hidden" role="navigation" aria-label="Main sections">
   <button data-nav="home" data-tip="Today's checklist, your arenas and your trophy case"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg></span>Home</button>
   <button data-nav="math" data-tip="Practice by contest or by topic"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5h14M12 5 6.5 19M12 5l5.5 14"/><path d="M8.2 14.5h7.6"/></svg></span>Math</button>
-  <button data-nav="chess" data-tip="Puzzles, drills and full games"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h8M9 17.5h6M14.5 17.5c1.2-2.4 2-4.6 2-7A6 6 0 0 0 8 8.6c0 1 .5 1.9 1.4 2.4l-1.6 3.3c-.4.9.2 1.7 1.2 1.7"/><circle cx="10.5" cy="7" r=".6" fill="currentColor"/></svg></span>Chess</button>
+  <button data-nav="chess" data-tip="Puzzles, drills and full games"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.5" r="3"/><path d="M9 11h6M10.5 11c0 2.8-.8 4.6-2.5 6h8c-1.7-1.4-2.5-3.2-2.5-6M6.5 20.5h11"/></svg></span>Chess</button>
   <button data-nav="battle" data-tip="Duel a friend at math or play chess head to head"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 12.5 12.5M20 4 7.5 16.5"/><path d="M4 20l3.5-3.5M20 20l-3.5-3.5"/><path d="M5.5 14.5 4 20l5.5-1.5M18.5 14.5 20 20l-5.5-1.5"/></svg></span>Battle</button>
   <button data-nav="badges" data-tip="Everything you have earned so far"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="m9 13.5-2 7 5-2.5 5 2.5-2-7"/></svg></span>Badges</button>
   <button data-nav="profile" data-tip="Your stats, rating chart, settings and backups"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.3-3.4 4.1-5 7.5-5s6.2 1.6 7.5 5"/></svg></span>Profile</button>
@@ -875,6 +872,30 @@ function texToSpeech(tex) {
     .replace(/</g, " is less than ").replace(/>/g, " is greater than ").replace(/=/g, " equals ").replace(/"/g, "").replace(/\s+/g, " ").trim();
 }
 
+/* TeX never breaks a line inside \text{...}, so a sentence used as an answer choice would run off
+   a phone. Give it a place to break after each word, but only at the top level of the formula. */
+function breakable(raw) {
+  let out = "", depth = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const m = !depth && /^\\(text|textrm|textbf|textit|mathrm|mbox)\s*\{([^{}$]*)\}/.exec(raw.slice(i, i + 400));
+    if (m && m[2].trim().length > 12 && /[ ~]/.test(m[2].trim()) && !/[\^_]\s*$/.test(out)) {
+      out += m[2].replace(/(\\ |[ ~])(?=[^ ~])/g, "$1\u0001").split("\u0001").map(w => "\\" + m[1] + "{" + w + "}").join("\\allowbreak ");
+      i += m[0].length - 1; continue;
+    }
+    if (raw[i] === "\\") {
+      const c = /^\\([a-zA-Z]+|[^])/.exec(raw.slice(i, i + 40));
+      if (c) {
+        if (c[1] === "left") depth++; else if (c[1] === "right") depth--;
+        if (!depth && raw.length > 60 && /^(sin|cos|tan|cot|log)$/.test(c[1]) && /[}\w)]\s*$/.test(out) && !/\\[a-zA-Z]+\s*$/.test(out)) out += "\\allowbreak ";
+        out += c[0]; i += c[0].length - 1; continue;
+      }
+    }
+    if (raw[i] === "{") depth++; else if (raw[i] === "}") depth--;
+    out += raw[i];
+  }
+  return out;
+}
+
 function texToHtml(str, katexObj, throwOnError) {
   const segs = texSegments(str);
   let html = "";
@@ -883,7 +904,7 @@ function texToHtml(str, katexObj, throwOnError) {
       // the text was HTML-escaped at build time; undo entities inside math before KaTeX
       let raw = seg.s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
       // a row of answer choices is one long formula: let it wrap at the gaps on a narrow screen
-      if (!seg.display && raw.indexOf("\\begin") < 0) raw = raw.replace(/\\q?quad(?![a-zA-Z])|\\hspace\*?\{[^}]*\}/g, "$&\\allowbreak ");
+      if (!seg.display && raw.indexOf("\\begin") < 0) raw = breakable(raw).replace(/\\q?quad(?![a-zA-Z])|\\hspace\*?\{[^}]*\}/g, "$&\\allowbreak ");
       html += '<span role="math" aria-label="' + texToSpeech(raw) + '">' + katexObj.renderToString(raw, {
         throwOnError: !!throwOnError, displayMode: !!seg.display,
         strict: "ignore", output: "html"
@@ -1194,7 +1215,7 @@ const MATH_TOPICS = [
 {
   id:"arith", name:"Number Ninja", icon:"🥷", color:"#123c63",
   sub:"Arithmetic, fractions, percents & averages", diff:1,
-  lesson:"Master the building blocks: fractions need a <b>common denominator</b> to add, percents mean <b>per hundred</b>, and averages are <b>total ÷ count</b>. Speed and accuracy here power everything else!",
+  lesson:"Master the building blocks: fractions need a <b>common denominator</b> to add, percents mean <b>per hundred</b>, and averages are <b>total ÷ count</b>. Speed and accuracy here power everything else.",
   problems:[
     {type:"mc", diff:1, q:"What is 3/4 + 1/6?", choices:["11/12","4/10","5/6","7/12"], ci:0,
      sol:"Common denominator 12: 3/4 = 9/12 and 1/6 = 2/12, so 9/12 + 2/12 = 11/12."},
@@ -1275,7 +1296,7 @@ const MATH_TOPICS = [
     {type:"num", diff:2, q:"What is 1 + 2 + 3 + ⋯ + 100?", answer:5050,
      sol:"Gauss's trick: pair 1+100, 2+99, … giving 50 pairs of 101. Sum = 50 × 101 = 5050."},
     {type:"num", diff:2, q:"What is the value of x² + 6x + 9 when x = 7?", answer:100,
-     sol:"x² + 6x + 9 = (x+3)². At x = 7: (7+3)² = 100. Spotting the perfect square saves arithmetic!"},
+     sol:"x² + 6x + 9 = (x+3)². At x = 7: (7+3)² = 100. Spotting the perfect square saves arithmetic."},
     {type:"num", diff:2, q:"If x + y = 12 and x − y = 4, what is x?", answer:8,
      sol:"Add the equations: 2x = 16, so x = 8."},
     {type:"num", diff:2, q:"If 3^(x+1) = 81, what is x?", answer:3,
@@ -1310,7 +1331,7 @@ const MATH_TOPICS = [
     {type:"num", diff:3, q:"Two similar triangles have sides in ratio 2:3. The smaller has area 12. What is the larger's area?", answer:27,
      sol:"Areas scale as the square of the side ratio: 12 × (3/2)² = 12 × 9/4 = 27."},
     {type:"num", diff:2, q:"A triangle's angles are in the ratio 1:2:3. What is the largest angle (in degrees)?", answer:90,
-     sol:"The parts sum to 6, so each part is 180/6 = 30°. Largest = 3 × 30° = 90°: it's a right triangle!"},
+     sol:"The parts sum to 6, so each part is 180/6 = 30°. Largest = 3 × 30° = 90°: it's a right triangle."},
     {type:"num", diff:2, q:"What is the distance between the points (0, 0) and (6, 8)?", answer:10,
      sol:"Distance = √(6² + 8²) = √100 = 10. (A scaled 3-4-5 triple!)"}
   ]
@@ -1399,7 +1420,7 @@ const MATH_TOPICS = [
     {type:"num", diff:3, q:"What is the angle (in degrees) between the hands of a clock at 3:30?", answer:75,
      sol:"Angle = |30·3 − 5.5·30| = |90 − 165| = 75°."},
     {type:"num", diff:3, q:"What is the sum of the coefficients of (2x − 1)³?", answer:1,
-     sol:"Plug in x = 1: (2·1 − 1)³ = 1³ = 1. Substituting x = 1 always gives the coefficient sum!"},
+     sol:"Plug in x = 1: (2·1 − 1)³ = 1³ = 1. Substituting x = 1 always gives the coefficient sum."},
     {type:"num", diff:3, q:"A sequence has a₁ = 1 and aₙ₊₁ = 2aₙ + 1. What is a₅?", answer:31,
      sol:"1 → 3 → 7 → 15 → 31. (In general aₙ = 2ⁿ − 1.)"},
     {type:"num", diff:3, q:"How many diagonals does a decagon (10-sided polygon) have?", answer:35,
@@ -1411,14 +1432,14 @@ const MATH_TOPICS = [
 {
   id:"aime", name:"AIME Gauntlet", icon:"🐉", color:"#6b1010",
   sub:"AIME-level problems: answers are integers 0–999", diff:4,
-  lesson:"These are <b>real AIME problems</b> from past exams (© MAA, via the AoPS archive). Answers are always integers 0–999. Weapons: <b>telescoping</b>, <b>clever substitution</b>, <b>counting with structure</b>, and patience; real AIME problems are meant to take 10+ minutes each!",
+  lesson:"These are <b>real AIME problems</b> from past exams (© MAA, via the AoPS archive). Answers are always integers 0–999. Weapons: <b>telescoping</b>, <b>clever substitution</b>, <b>counting with structure</b>, and patience; real AIME problems are meant to take 10+ minutes each.",
   problems:[
     {type:"num", diff:4, q:"[1983 AIME #1] Let x, y and z all exceed 1 and let w be a positive number such that log<sub>x</sub>w = 24, log<sub>y</sub>w = 40 and log<sub>xyz</sub>w = 12. Find log<sub>z</sub>w.", answer:60,
      sol:"Flip to base w: log_w x = 1/24, log_w y = 1/40, log_w(xyz) = 1/12. So log_w z = 1/12 − 1/24 − 1/40 = (10−5−3)/120 = 1/60, giving log_z w = 60."},
     {type:"num", diff:4, q:"[1984 AIME #1] Find the value of a₂ + a₄ + a₆ + ⋯ + a₉₈ if a₁, a₂, a₃, … is an arithmetic progression with common difference 1, and a₁ + a₂ + ⋯ + a₉₈ = 137.", answer:93,
      sol:"Each even term is 1 more than the odd term before it, so (even sum) − (odd sum) = 49. With (even)+(odd) = 137: even sum = (137 + 49)/2 = 93."},
     {type:"num", diff:4, q:"[1985 AIME #1] Let x₁ = 97, and for n > 1 let xₙ = n/xₙ₋₁. Calculate the product x₁x₂⋯x₈.", answer:384,
-     sol:"Pair them: x₁x₂ = 2, x₃x₄ = 4, x₅x₆ = 6, x₇x₈ = 8 (each pair collapses since xₙxₙ₋₁ = n). Product = 2·4·6·8 = 384. The 97 is a red herring!"},
+     sol:"Pair them: x₁x₂ = 2, x₃x₄ = 4, x₅x₆ = 6, x₇x₈ = 8 (each pair collapses since xₙxₙ₋₁ = n). Product = 2·4·6·8 = 384. The 97 is a red herring."},
     {type:"num", diff:4, q:"[1986 AIME #1] What is the sum of the solutions to the equation x = |2x − |60 − 2x||?", answer:92,
      sol:"Case 60−2x ≥ 0: equation is x = |4x−60|, giving x = 12 or x = 20 (both ≤ 30 ✓). Case 60−2x < 0: x = |60| = 60?? Careful: |2x−(2x−60)| = 60, so x = 60 ✓. Sum = 12 + 20 + 60 = 92."},
     {type:"num", diff:4, q:"[1987 AIME #1] An ordered pair (m, n) of non-negative integers is called \"simple\" if the addition m + n in base 10 requires no carrying. Find the number of simple ordered pairs (m, n) that sum to 1492.", answer:300,
@@ -1456,7 +1477,7 @@ const CHESS_MODULES = [
 {
   id:"openings", name:"Opening Academy", icon:"📖", color:"#123c63",
   sub:"Named openings & the golden principles", diff:1,
-  lesson:"The three golden rules of the opening: <b>1) Control the center</b> (e4/d4/e5/d5), <b>2) Develop knights and bishops quickly</b>, <b>3) Castle early</b> for king safety. Don't move the same piece twice or bring the queen out too soon!",
+  lesson:"The three golden rules of the opening: <b>1) Control the center</b> (e4/d4/e5/d5), <b>2) Develop knights and bishops quickly</b>, <b>3) Castle early</b> for king safety. Don't move the same piece twice or bring the queen out too soon.",
   items:[
     {type:"mc", diff:1, q:"1.e4 e5 2.Nf3 Nc6 3.Bb5. Which famous opening is this?", choices:["Italian Game","Ruy Lopez (Spanish)","Sicilian Defense","King's Gambit"], ci:1,
      sol:"3.Bb5 attacking the c6-knight is the Ruy Lopez, one of the oldest and most respected openings in chess."},
@@ -1471,9 +1492,9 @@ const CHESS_MODULES = [
     {type:"mc", diff:1, q:"1.e4 e6. Black plans ...d5 next. What defense is this?", choices:["Caro-Kann Defense","French Defense","Pirc Defense","Alekhine Defense"], ci:1,
      sol:"1...e6 is the French Defense. Black builds a strong pawn chain with ...d5, accepting a slightly blocked light-square bishop."},
     {type:"mc", diff:2, q:"The 4-move 'Scholar's Mate' attack targets which square?", choices:["e5","g7","f7","h7"], ci:2,
-     sol:"Scholar's Mate (Qh5 + Bc4 hitting f7) targets f7, which is defended only by the king! Defend with ...Nf6 or ...Qe7, and don't try this against strong players."},
+     sol:"Scholar's Mate (Qh5 + Bc4 hitting f7) targets f7, which is defended only by the king. Defend with ...Nf6 or ...Qe7, and don't try this against strong players."},
     {type:"mc", diff:1, q:"Why should you castle early?", choices:["It develops your queen","It protects your king AND activates a rook","It controls the center","It prevents all checks forever"], ci:1,
-     sol:"Castling tucks your king safely in the corner and brings a rook toward the center files: two jobs in one move!"},
+     sol:"Castling tucks your king safely in the corner and brings a rook toward the center files: two jobs in one move."},
     {type:"mc", diff:2, q:"1.d4 Nf6 2.c4 g6. Black prepares to fianchetto the bishop. Which defense is this?", choices:["Grünfeld or King's Indian Defense","Slav Defense","Nimzo-Indian Defense","Dutch Defense"], ci:0,
      sol:"With ...Nf6 and ...g6 Black heads for a King's Indian (or Grünfeld after ...d5): the bishop goes to g7 and strikes the center later."},
     {type:"mc", diff:2, q:"You're White after 1.e4 e5 2.Nf3. Your opponent plays 2...f6? (a weak move). Why is 2...f6 bad?", choices:["It loses a pawn immediately","It weakens the king's diagonal and blocks the knight's best square","It blocks the queen","It allows 3.Bb5"], ci:1,
@@ -1495,30 +1516,30 @@ const CHESS_MODULES = [
 {
   id:"tactics", name:"Tactics Lab", icon:"⚔️", color:"#6b1d3a",
   sub:"Forks, pins, skewers, discoveries & mates", diff:2,
-  lesson:"Tactics win games! A <b>fork</b> attacks two things at once. A <b>pin</b> freezes a piece against something more valuable behind it. A <b>skewer</b> is a reversed pin. A <b>discovered attack</b> unleashes a hidden piece. Always look for <b>checks, captures, and threats</b> first!",
+  lesson:"Tactics win games. A <b>fork</b> attacks two things at once. A <b>pin</b> freezes a piece against something more valuable behind it. A <b>skewer</b> is a reversed pin. A <b>discovered attack</b> unleashes a hidden piece. Always look for <b>checks, captures, and threats</b> first.",
   items:[
     {type:"board", diff:2, tag:"Knight Fork", fen:"2q3k1/8/8/3N4/8/8/8/6K1 w - - 0 1",
-     q:"White to move: fork the king and queen with one knight jump!",
+     q:"White to move: fork the king and queen with one knight jump.",
      solutions:[["d5","e7"]],
-     sol:"Ne7+! The knight checks the king on g8 AND attacks the queen on c8. After the king moves, Nxc8 wins the queen. Royal fork!"},
+     sol:"Ne7+! The knight checks the king on g8 AND attacks the queen on c8. After the king moves, Nxc8 wins the queen. Royal fork."},
     {type:"board", diff:2, tag:"Skewer", fen:"q7/8/8/k7/8/8/8/1R4K1 w - - 0 1",
-     q:"White to move: the king and queen are lined up. Skewer them!",
+     q:"White to move: the king and queen are lined up. Skewer them.",
      solutions:[["b1","a1"]],
      sol:"Ra1+! The check forces the king off the a-file, and then Rxa8 scoops up the queen behind it. That's a skewer: the more valuable piece is hit first."},
     {type:"board", diff:2, tag:"Back-Rank Mate", fen:"6k1/5ppp/8/8/8/8/8/4R1K1 w - - 0 1",
-     q:"White to move: deliver checkmate in ONE move!",
+     q:"White to move: deliver checkmate in ONE move.",
      solutions:[["e1","e8"]], mate:true,
      sol:"Re8#! The black king is trapped behind its own pawns: the classic back-rank mate. Tip: give your king 'luft' (an escape square) with h6 or g6 in your own games."},
     {type:"board", diff:3, tag:"Smothered Mate", fen:"6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",
-     q:"White to move: the king is smothered by its own pieces. Mate in ONE!",
+     q:"White to move: the king is smothered by its own pieces. Mate in ONE.",
      solutions:[["g5","f7"]], mate:true,
-     sol:"Nf7#! The king on h8 is completely boxed in by its own rook and pawns, and the knight can't be captured. The famous smothered mate!"},
+     sol:"Nf7#! The king on h8 is completely boxed in by its own rook and pawns, and the knight can't be captured. The famous smothered mate."},
     {type:"board", diff:3, tag:"Double Check", fen:"8/5pkp/3q4/8/3N2P1/8/1B5P/6K1 w - - 0 1",
-     q:"White to move: unleash a DOUBLE check that wins the queen!",
+     q:"White to move: unleash a DOUBLE check that wins the queen.",
      solutions:[["d4","f5"]],
      sol:"Nf5+!! Double check: the knight checks from f5 while opening the b2-bishop's diagonal to g7. Against a double check the king MUST move (no blocking, and g4 guards the knight), and then Nxd6 wins the queen. (Nb5 also hits the queen, but Black could block the single check with ...Qf6.)"},
     {type:"board", diff:1, tag:"Pawn Fork", fen:"4k3/8/2n1n3/8/3P4/8/8/4K3 w - - 0 1",
-     q:"White to move: even a humble pawn can fork two knights!",
+     q:"White to move: even a humble pawn can fork two knights.",
      solutions:[["d4","d5"]],
      sol:"d5! The pawn attacks both knights at once. Only one can escape, so White wins a piece for at most a pawn."},
     {type:"board", diff:2, tag:"Pin", fen:"3q2k1/5ppp/5n2/6B1/4P3/8/8/6K1 w - - 0 1",
@@ -1526,7 +1547,7 @@ const CHESS_MODULES = [
      solutions:[["e4","e5"]],
      sol:"e5! The knight is pinned by the g5-bishop against the queen on d8: if it moves, Bxd8 wins the queen. So the little pawn simply attacks it and wins a piece."},
     {type:"board", diff:3, tag:"Arabian Mate", fen:"r6k/R7/5N2/8/8/8/8/6K1 w - - 0 1",
-     q:"White to move: knight and rook team up. Mate in ONE!",
+     q:"White to move: knight and rook team up. Mate in ONE.",
      solutions:[["a7","h7"]], mate:true,
      sol:"Rh7#! The knight on f6 guards both g8 and the rook on h7: the beautiful 'Arabian mate', one of the oldest known mating patterns."},
     {type:"mc", diff:1, q:"A knight on one square attacks both the enemy king and rook. What is this tactic called?", choices:["A pin","A fork","A skewer","A zugzwang"], ci:1,
@@ -1538,25 +1559,25 @@ const CHESS_MODULES = [
     {type:"mc", diff:2, q:"Before every move, strong players scan for 'CCT'. What does it stand for?", choices:["Castle, Capture, Trade","Checks, Captures, Threats","Center, Corners, Tempo","Count, Calculate, Test"], ci:1,
      sol:"Checks, Captures, Threats: the forcing moves. Scan them (for both sides!) on every single turn and you'll stop hanging pieces and start spotting tactics."},
     {type:"board", diff:2, tag:"Queen Fork", fen:"8/6pk/n6p/8/8/8/8/3Q2K1 w - - 0 1",
-     q:"White to move: one queen move attacks TWO targets at once!",
+     q:"White to move: one queen move attacks TWO targets at once.",
      solutions:[["d1","d3"]],
-     sol:"Qd3+! The queen checks the king on h7 along the diagonal AND attacks the loose knight on a6 along the same line extended. Whatever Black does about the check, Qxa6 follows. Loose pieces drop off!"},
+     sol:"Qd3+! The queen checks the king on h7 along the diagonal AND attacks the loose knight on a6 along the other diagonal. Whatever Black does about the check, Qxa6 follows. Loose pieces drop off."},
     {type:"board", diff:3, tag:"Discovered Check", fen:"4k3/p6p/8/4N3/3q4/8/8/4R2K w - - 0 1",
-     q:"White to move: move the knight with devastating effect!",
+     q:"White to move: move the knight with devastating effect.",
      solutions:[["e5","f3"]],
      sol:"Nf3+! Moving the knight unleashes the e1-rook's check AND the knight attacks the queen on d4. If Black blocks with the queen on the e-file, the rook simply captures it; if the king moves, Nxd4. The queen is lost either way."},
     {type:"board", diff:3, tag:"Anastasia's Mate", fen:"8/4N1pk/8/8/8/8/6K1/R7 w - - 0 1",
-     q:"White to move: the knight controls the escape squares. Mate in ONE!",
+     q:"White to move: the knight controls the escape squares. Mate in ONE.",
      solutions:[["a1","h1"]], mate:true,
      sol:"Rh1#! The e7-knight covers both g8 and g6, the g7-pawn blocks its own king, and the rook delivers mate down the h-file. This pattern is called Anastasia's mate; it appears constantly in real games."},
     {type:"board", diff:3, tag:"Boden's Mate", fen:"2kr4/3p4/1p6/8/5B2/8/4B3/6K1 w - - 0 1",
-     q:"White to move: two bishops slice the board in a deadly crisscross. Mate in ONE!",
+     q:"White to move: two bishops slice the board in a deadly crisscross. Mate in ONE.",
      solutions:[["e2","a6"]], mate:true,
      sol:"Ba6#! The bishops form a lethal X: one checks from a6, the other covers b8 and c7, and the king's own rook and pawn seal the cage. Boden's mate: the classic punishment for a queenside-castled king."},
     {type:"board", diff:2, tag:"Epaulette Mate", fen:"2rkr3/5ppp/8/8/8/Q7/8/6K1 w - - 0 1",
-     q:"White to move: the king's own rooks are its downfall. Mate in ONE!",
+     q:"White to move: the king's own rooks are its downfall. Mate in ONE.",
      solutions:[["a3","d6"]], mate:true,
-     sol:"Qd6#! The rooks on c8 and e8 sit like epaulettes on the king's shoulders, blocking both escape squares, while the queen covers c7, d7, and e7. The famous epaulette mate!"},
+     sol:"Qd6#! The rooks on c8 and e8 sit like epaulettes on the king's shoulders, blocking both escape squares, while the queen covers c7, d7, and e7. The famous epaulette mate."},
     {type:"mc", diff:3, q:"What is a 'zwischenzug' (in-between move)?", choices:["A move that passes the turn","An unexpected forcing move inserted before the 'obvious' recapture","A move that offers a draw","Castling in the middlegame"], ci:1,
      sol:"Instead of automatically recapturing, you slip in a bigger threat first (often a check), and only then recapture. One of the most common ways strong players win material."}
   ]
@@ -1564,20 +1585,20 @@ const CHESS_MODULES = [
 {
   id:"endgames", name:"Endgame Empire", icon:"👑", color:"#3f4d10",
   sub:"Basic mates, promotion & key techniques", diff:2,
-  lesson:"Endgames decide championships! Learn the basic mates (K+Q, K+R), the <b>opposition</b> in king-and-pawn endings, the <b>square rule</b> for catching passed pawns, and the two rook-endgame pillars: <b>Lucena</b> (winning) and <b>Philidor</b> (drawing).",
+  lesson:"Endgames decide championships. Learn the basic mates (K+Q, K+R), the <b>opposition</b> in king-and-pawn endings, the <b>square rule</b> for catching passed pawns, and the two rook-endgame pillars: <b>Lucena</b> (winning) and <b>Philidor</b> (drawing).",
   items:[
     {type:"board", diff:1, tag:"Queen Mate", fen:"7k/8/6K1/8/8/8/8/1Q6 w - - 0 1",
-     q:"White to move: king and queen work together. Mate in ONE!",
+     q:"White to move: king and queen work together. Mate in ONE.",
      solutions:[["b1","b8"]], mate:true,
      sol:"Qb8#! The queen checks along the 8th rank while your king covers g7 and h7. Teamwork: the queen can never mate alone."},
     {type:"board", diff:1, tag:"Rook Mate", fen:"k7/8/1K6/8/8/8/8/7R w - - 0 1",
-     q:"White to move: the classic king + rook mate. Mate in ONE!",
+     q:"White to move: the classic king + rook mate. Mate in ONE.",
      solutions:[["h1","h8"]], mate:true,
      sol:"Rh8#! The rook checks along the back rank and your king guards a7 and b7. This 'box method' finish is a must-know."},
     {type:"board", diff:1, tag:"Promotion", fen:"8/P6k/8/8/8/8/8/K7 w - - 0 1",
-     q:"White to move: push your passed pawn to glory!",
+     q:"White to move: push your passed pawn to glory.",
      solutions:[["a7","a8"]], promo:true,
-     sol:"a8=Q! A pawn reaching the last rank becomes a queen (or any piece you choose). Passed pawns must be pushed!"},
+     sol:"a8=Q! A pawn reaching the last rank becomes a queen (or any piece you choose). Passed pawns must be pushed."},
     {type:"mc", diff:2, q:"In king-and-pawn endgames, what is 'the opposition'?", choices:["Facing the enemy king with one square between, forcing THEM to move away","Putting your king behind your pawn","Attacking the opponent's pawns","Trading all the pieces"], ci:0,
      sol:"Kings facing off with one square between them: whoever must move loses ground. Grabbing the opposition often decides whether a pawn promotes."},
     {type:"mc", diff:3, q:"The Lucena position is the most important WINNING rook endgame. What's the famous technique?", choices:["Trade the rooks immediately","'Building a bridge': shielding your king from checks with your rook","Sacrificing the pawn","Perpetual check"], ci:1,
@@ -1585,7 +1606,7 @@ const CHESS_MODULES = [
     {type:"mc", diff:3, q:"The Philidor position is the key DRAWING rook endgame. What's the defensive idea?", choices:["Keep your rook on the 3rd rank until the pawn advances, then check from behind forever","Chase the enemy king with checks immediately","Put your rook in front of the pawn","Trade into a pawn endgame"], ci:0,
      sol:"Philidor's defense: park your rook on your 3rd rank so the enemy king can't advance. Once the pawn steps forward, swing the rook behind for endless checks; the king has no shelter."},
     {type:"mc", diff:2, q:"The 'rule of the square' tells you whether...", choices:["a knight can stop a pawn","your king can catch a runaway passed pawn without counting moves","the position is a draw","you should trade queens"], ci:1,
-     sol:"Draw a square from the pawn to its promotion rank. If the defending king can step inside that square, it catches the pawn. If not, the pawn queens!"},
+     sol:"Draw a square from the pawn to its promotion rank. If the defending king can step inside that square, it catches the pawn. If not, the pawn queens."},
     {type:"mc", diff:2, q:"When you're ahead in material, what's the golden endgame rule?", choices:["Trade PIECES, keep pawns: simplify toward a won pawn endgame","Trade pawns, keep pieces","Avoid all trades","Push your king to the corner"], ci:0,
      sol:"Ahead in material? Trade pieces, not pawns. Fewer pieces means fewer tricks, and your extra material shines. (Behind? Do the opposite and trade pawns!)"},
     {type:"board", diff:2, tag:"Rule of the Square", fen:"7k/8/8/p7/5K2/8/8/8 w - - 0 1",
@@ -1595,7 +1616,7 @@ const CHESS_MODULES = [
     {type:"mc", diff:3, q:"You have king + rook-pawn (a- or h-file) + the WRONG-colored bishop vs a lone king in the corner. What's the result?", choices:["Always winning","A draw; the defender sits in the promotion corner forever","Winning only with the opposition","Depends on the 50-move rule"], ci:1,
      sol:"If your bishop doesn't control the promotion corner's color, the defending king parks there and you can never evict it; stalemate tricks hold the draw. One of the most famous 'fortress' draws."},
     {type:"mc", diff:2, q:"What is stalemate?", choices:["A position repeated three times","The side to move has NO legal moves but is NOT in check; the game is a draw","Checkmate with a pawn","When only kings remain"], ci:1,
-     sol:"No legal moves + not in check = stalemate = draw. When you're winning big, always check you're not giving the enemy king 'no moves'; countless wins have evaporated this way!"},
+     sol:"No legal moves + not in check = stalemate = draw. When you're winning big, always check you're not giving the enemy king 'no moves'; countless wins have evaporated this way."},
     {type:"mc", diff:3, q:"Which of these material advantages CANNOT force checkmate against a lone king?", choices:["King + queen","King + rook","King + two bishops","King + two knights"], ci:3,
      sol:"Two knights cannot force mate; the defender always has an escape (mate can only happen if the defender blunders into it). Q, R, and the two bishops all win with correct technique."},
     {type:"mc", diff:2, q:"In a king-and-pawn endgame, where does your king ideally want to be relative to your passed pawn?", choices:["Behind it, pushing from the back","IN FRONT of it, clearing the path","Beside it at all times","As far away as possible"], ci:1,
@@ -1634,7 +1655,7 @@ const CHESS_MODULES = [
     {type:"mc", diff:3, q:"What is 'prophylaxis' in chess?", choices:["Trading into an endgame","Preventing your opponent's plan BEFORE pushing your own","A type of gambit","Repeating moves to gain time"], ci:1,
      sol:"Prophylactic thinking asks 'what does my opponent want?', then stops it first. Moves like h3 (preventing ...Bg4) or Kb1 (safety first) are quiet but championship-winning."},
     {type:"mc", diff:2, q:"What does a 'space advantage' actually give you?", choices:["Extra material","More room to maneuver pieces; the cramped side struggles to coordinate","Automatic checkmate","Better pawn structure"], ci:1,
-     sol:"More space = your pieces flow between wings faster than your opponent's. The cramped side's classic remedy is trading pieces, so if you have space, avoid trades!"},
+     sol:"More space = your pieces flow between wings faster than your opponent's. The cramped side's classic remedy is trading pieces, so if you have space, avoid trades."},
     {type:"mc", diff:3, q:"What is a 'hole' or 'weak square'?", choices:["A square no pawn can ever defend: a permanent home for enemy pieces","Any empty square","A square in front of a passed pawn","The square the king castled from"], ci:0,
      sol:"Once the guarding pawns have advanced past or been traded, that square is weak forever. A knight planted in a hole (like d5 or f5) can dominate an entire game."},
     {type:"mc", diff:3, q:"The 'principle of two weaknesses' says winning usually requires...", choices:["two extra pawns","attacking two separate weaknesses so the defense is stretched too thin","two open files","doubling the opponent's pawns twice"], ci:1,
@@ -2321,55 +2342,6 @@ function showAssignmentReport(aid) {
     else fallbackCopy(code, done);
   });
   document.getElementById("backAsg").addEventListener("click", showAssignmentsHome);
-}
-
-/* ---- class health: who trained, who went quiet (needs the Class Cloud) ---- */
-function renderClassHealth(cls) {
-  const box = document.getElementById("healthBox");
-  if (!box) return;
-  box.innerHTML = '<div class="card" style="padding:13px 18px"><p class="sub" style="margin:0">Loading roster\u2026</p></div>';
-  try {
-    fetch(clsCloudPath(cls) + ".json").then(r => r.json()).then(data => {
-      const rows = [];
-      if (data && typeof data === "object") {
-        for (const [k, v] of Object.entries(data)) {
-          if (k === "assignments" || k === "subs") continue;
-          if (v && typeof v === "object" && v.name) rows.push(v);
-        }
-      }
-      if (!rows.length) {
-        box.innerHTML = '<div class="card" style="padding:13px 18px"><p class="sub" style="margin:0">No students have synced to this class cloud yet. They connect from their Leaderboard screen.</p></div>';
-        return;
-      }
-      const today = todayStr();
-      const quietDays = ts => {
-        if (!ts) return 999;
-        const d = Math.round((new Date(today) - new Date(String(ts).slice(0, 10))) / 86400000);
-        return isNaN(d) ? 999 : Math.max(0, d);
-      };
-      rows.sort((a, b) => quietDays(a.ts) - quietDays(b.ts) || (+b.xp || 0) - (+a.xp || 0));
-      const quietN = rows.filter(r => quietDays(r.ts) >= 3).length;
-      box.innerHTML =
-        '<div class="card" style="padding:9px 18px 12px">' +
-        '<p class="sub" style="margin:6px 0 8px">' + rows.length + (rows.length === 1 ? " student" : " students") + " on the cloud" +
-          (quietN ? ' \u00b7 <b style="color:var(--red)">' + quietN + ' quiet 3+ days</b>' : " \u00b7 everyone active this week") + '</p>' +
-        rows.map(r => {
-          const q = quietDays(r.ts);
-          const flag = q >= 7 ? '<span style="color:var(--red);font-weight:700">quiet ' + q + ' days</span>'
-            : q >= 3 ? '<span style="color:var(--orange);font-weight:700">quiet ' + q + ' days</span>'
-            : q === 0 ? '<span style="color:var(--green);font-weight:700">active today</span>'
-            : '<span style="color:var(--muted)">' + q + (q === 1 ? ' day ago' : ' days ago') + '</span>';
-          return '<div class="pickrow">' +
-            '<div style="flex:1;min-width:0"><b style="font-size:13px">' + esc(String(r.name).slice(0, 20)) + '</b>' +
-            '<div style="font-size:11.5px;color:var(--muted)">' + (+r.ct || 0) + ' solved \u00b7 streak ' + (+r.st || 0) +
-            ((+r.sx || 0) ? ' \u00b7 season ' + (+r.sx) + ' XP' : '') + '</div></div>' + flag + '</div>';
-        }).join("") + '</div>';
-    }).catch(() => {
-      box.innerHTML = '<div class="card" style="padding:13px 18px"><p class="sub" style="margin:0">Could not reach the Class Cloud. Check the internet connection and the cloud link in Settings.</p></div>';
-    });
-  } catch (e) {
-    box.innerHTML = '<div class="card" style="padding:13px 18px"><p class="sub" style="margin:0">Could not reach the Class Cloud.</p></div>';
-  }
 }
 
 /* ---- weekly refresh: same topics and difficulty, brand new problems ---- */
@@ -3134,7 +3106,7 @@ function rollChest(base) {
 function applyLoot(loot) {
   if (loot.t === "coins" || loot.t === "jackpot") {
     earnCoins(loot.coins);
-    return { icon: coinIco(17), label: "+" + loot.coins + " coins", sub: loot.t === "jackpot" ? "the rare jackpot roll" : "" };
+    return { icon: coinIco(17), label: "+" + loot.coins + " coins", sub: loot.t === "jackpot" ? "a rare big chest" : "" };
   }
   if (loot.t === "freeze") {
     S.freezes = (S.freezes || 0) + loot.qty;
@@ -3234,7 +3206,7 @@ function showChestAnim(opts) {
           '<div class="chline">' + (l.icon || "") + '<span>' + l.label + '</span></div>' +
           (l.sub ? '<div class="chsub2">' + l.sub + '</div>' : '')).join("") +
       '</div>' +
-      (opts.jackpot ? '<div class="chjack">Jackpot</div>' : '') +
+      (opts.jackpot ? '<div class="chjack">Rare chest</div>' : '') +
       '<div class="chtitle">' + (opts.title || "Chest") + '</div>' +
       (opts.sub ? '<div class="chsub">' + opts.sub + '</div>' : '') +
       '<div class="chtap">Tap to collect</div>' +
@@ -4763,6 +4735,7 @@ function dialogOn(ov, first) {
   document.addEventListener("keydown", key);
   ov.addEventListener("click", e => { if (e.target === ov) ov.closeDialog(); });
   document.body.appendChild(ov);
+  fitMath(ov);
   if (first) first.focus({ preventScroll: true });
 }
 
@@ -4926,7 +4899,7 @@ function sessionChallenge() {
     MATH_TOPICS.push({
       id: "olymp", name: "Olympiad Peak", icon: "🗻", color: "#4a1010", group: "comp",
       sub: TEXT_BANK.olymp.length + " real olympiad problems: the hardest bank in the app", diff: 4,
-      lesson: "Genuine olympiad problems (IMO-family and national olympiads). These are meant to take a LONG time. Answers are numeric; full rigor lives in the official solutions. Scale the mountain one problem at a time!",
+      lesson: "Genuine olympiad problems (IMO-family and national olympiads). These are meant to take a LONG time. Answers are numeric; full rigor lives in the official solutions. Scale the mountain one problem at a time.",
       problems: TEXT_BANK.olymp
     });
   }
@@ -4995,18 +4968,18 @@ function sessionChallenge() {
         type: "board", diff, kind: "mate1", tag: "Mate in 1", nm: p.nmates || 1,
         q: "Find the checkmate in ONE move! (Any mating move counts.)",
         fen: p.fen, solutions: [p.sol],
-        sol: "One winning move: <b>" + p.sol[0] + " → " + p.sol[1] + "</b>" + (p.nmates > 1 ? " (other mates exist too; any counts!)" : "") + ". Always scan every check first!"
+        sol: "One winning move: <b>" + p.sol[0] + " → " + p.sol[1] + "</b>" + (p.nmates > 1 ? " (other mates exist too; any counts!)" : "") + ". Always scan every check first."
       };
       if (p.kind === "mate2") return {
         type: "board", diff, kind: "mate2", tag: "Mate in 2",
-        q: "Force checkmate in TWO moves: find the one key move, then finish the job!",
+        q: "Force checkmate in TWO moves: find the one key move, then finish the job.",
         fen: p.fen, solutions: [p.sol],
-        sol: "The key move is <b>" + p.sol[0] + " → " + p.sol[1] + "</b>; after any reply, a mate-in-1 follows. Forcing moves first!"
+        sol: "The key move is <b>" + p.sol[0] + " → " + p.sol[1] + "</b>; after any reply, a mate-in-1 follows. Forcing moves first."
       };
       const tgtName = p.tgt || "piece";
       return {
         type: "board", diff, kind: "move", tag: "Win the " + tgtName,
-        q: "White to move: win the " + tgtName + " by force!",
+        q: "White to move: win the " + tgtName + " by force.",
         fen: p.fen, solutions: p.sol,
         sol: "<b>" + p.sol[0][0] + " → " + p.sol[0][1] + "</b>! Whatever Black tries, the " + tgtName + " can't be saved."
       };
@@ -5017,7 +4990,7 @@ function sessionChallenge() {
     // trimmed warm-up drills (single-movers, for beginners)
     addModule("mate1h", "Mate Warm-Ups I", "⚡", "#123c63",
       "Queen & rook mates in one: quick pattern drills", 2,
-      "Heavy pieces build walls. The queen mates with king support or against the edge; rooks rule ranks and files. In every puzzle a <b>one-move checkmate</b> exists, and ANY mate you find counts!",
+      "Heavy pieces build walls. The queen mates with king support or against the edge; rooks rule ranks and files. In every puzzle a <b>one-move checkmate</b> exists, and ANY mate you find counts.",
       CHESS_GEN.mate1h.slice(0, 100));
     addModule("mate1m", "Mate Warm-Ups II", "🎯", "#4a2a63",
       "Knight, bishop & pawn mates in one: trickier patterns", 3,
@@ -5033,7 +5006,7 @@ function sessionChallenge() {
       CHESS_GEN.forks.slice(0, 100));
     addModule("hanging", "Loose Piece Patrol", "🕵️", "#0e4d3c",
       "Spot the one undefended piece and take it", 2,
-      "'Loose pieces drop off!' In each position exactly <b>one</b> black piece hangs with no protection. Find it, take it, keep it.",
+      "'Loose pieces drop off.' In each position exactly <b>one</b> black piece hangs with no protection. Find it, take it, keep it.",
       CHESS_GEN.hanging.slice(0, 80));
     addModule("skewers", "Skewer School", "🍢", "#5b3a10",
       "Check first, collect what's hiding behind", 3,
@@ -5067,7 +5040,7 @@ function sessionChallenge() {
       CHESS_MODULES.push({
         id: "combos", name: "Combination Clinic", icon: "🔗", color: "#0d3a2e", diff: 4,
         sub: MINED_PUZZLES.combos.length + " multi-move winning combinations from real games",
-        lesson: "The hardest skill in chess: a <b>combination</b>: a forced multi-move sequence that wins decisive material. Only one move works at each step, and Black always plays the best defense. Calculate before you touch!",
+        lesson: "The hardest skill in chess: a <b>combination</b>: a forced multi-move sequence that wins decisive material. Only one move works at each step, and Black always plays the best defense. Calculate before you touch.",
         items: MINED_PUZZLES.combos.map(lineItem)
       });
     }
@@ -5376,25 +5349,6 @@ function prog(id) {
 }
 function correctCount(id) { return Object.keys(prog(id).correct).length; }
 function topicComplete(id) { return correctCount(id) >= topicItems(id).length; }
-function perfectCount() { return allTopics().filter(t => topicComplete(t.id)).length; }
-
-/* ---- level sets: topics are split into sets of 10 ---- */
-const SET_SIZE = 10;
-function setCount(id) { return Math.ceil(topicItems(id).length / SET_SIZE); }
-function setSolvedCount(id, si) {
-  const items = topicItems(id), p = prog(id);
-  let c = 0;
-  for (let gi = si * SET_SIZE; gi < Math.min(items.length, (si + 1) * SET_SIZE); gi++) if (p.correct[gi]) c++;
-  return c;
-}
-function setSize(id, si) { return Math.min(topicItems(id).length, (si + 1) * SET_SIZE) - si * SET_SIZE; }
-function setsCompletedTotal() {
-  let n = 0;
-  for (const t of allTopics())
-    for (let si = 0; si < setCount(t.id); si++)
-      if (setSolvedCount(t.id, si) >= setSize(t.id, si)) n++;
-  return n;
-}
 
 /* ---- tiered badges (5 stars each: Bronze → Silver → Gold → Platinum → Diamond) ---- */
 const TIER_NAMES = ["Bronze", "Silver", "Gold", "Platinum", "Diamond"];
@@ -5708,7 +5662,7 @@ function reviewDue() {
 /* ---- topbar / nav ---- */
 function renderTopbar() {
   const li = levelInfo(S.xp);
-  document.getElementById("chipLevel").textContent = "Lv " + li.lvl + " · " + li.title;
+  document.getElementById("chipLevel").innerHTML = "Lv " + li.lvl + '<span class="lvtitle"> · ' + esc(li.title) + '</span>';
   document.getElementById("chipXP").textContent = S.xp + " XP";
   document.getElementById("chipStreak").textContent = streakNow() + " day streak";
   document.getElementById("chipCoins").textContent = (S.coins || 0) + (S.coins === 1 ? " coin" : " coins");
@@ -5735,8 +5689,27 @@ function setScreen(html) {
   if (typeof hideTooltip === "function") hideTooltip();
   ROOT.innerHTML = '<div class="screen">' + html + '</div>';
   a11yEnhance(ROOT);
+  fitMath(ROOT);
   window.scrollTo(0, 0);
   try { ROOT.focus({ preventScroll: true }); } catch (e) {}   // screen readers announce the new screen
+}
+
+/* ---- formulas wider than the screen shrink to fit; past a readable size they scroll sideways ---- */
+function fitMath(root) {
+  const size = (el, room, need) => {
+    const k = room / need * 0.98;
+    el.style.fontSize = (Math.max(0.68, k) * 100).toFixed(1) + "%";
+    return k >= 0.68;
+  };
+  root.querySelectorAll(".katex-display").forEach(d => {
+    if (d.clientWidth && d.scrollWidth > d.clientWidth + 1 && !size(d, d.clientWidth, d.scrollWidth)) d.tabIndex = 0;
+  });
+  if (root.clientWidth < 700) root.querySelectorAll(".katex-base").forEach(b => {
+    if (b.closest(".katex-display") || b.closest(".mathscroll") || !b.offsetWidth) return;
+    const box = b.closest(".qtext,.feedback,.viewsol,.viewq,p,li") || root, cs = getComputedStyle(box);
+    const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (room > 0 && b.offsetWidth > room + 1 && !size(b.closest(".katex"), room, b.offsetWidth)) { const m = b.closest("[role=math]"); if (m) { m.classList.add("mathscroll"); m.tabIndex = 0; } }
+  });
 }
 
 /* ---- accessibility pass over freshly rendered markup ----
@@ -5764,7 +5737,7 @@ function a11yEnhance(root) {
     });
   });
 }
-function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 /* hoverable info dot: keeps screens clean, details on demand */
 function tip(text, left) {
   return '<span class="tip' + (left ? ' left' : '') + '" tabindex="0"><span class="tipdot">i</span><span class="tipbox">' + text + '</span></span>';
@@ -6144,13 +6117,14 @@ function renderTopicList(track, list) {
     ? '<div class="section-label">' + label + '</div><div class="topiclist">' + arr.map(t => topicCardHtml(track, t)).join("") + '</div>'
     : "";
   if (track === "math") {
-    return section("Practice by Competition", list.filter(t => t.group === "comp")) +
-      section("Practice by Topic", list.filter(t => t.group !== "comp"));
+    const order = ["amc8", "amc10", "amc12", "amc", "aime", "olymp"];   // easiest first
+    return section("Practice by competition", list.filter(t => t.group === "comp").sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))) +
+      section("Practice by topic", list.filter(t => t.group !== "comp"));
   }
   const CURATED = ["openings", "tactics", "endgames", "strategy"];
-  return section("Puzzle Arena", list.filter(t => t.group === "li")) +
-    section("Training Halls", list.filter(t => CURATED.includes(t.id))) +
-    section("Engine Forge", list.filter(t => t.group !== "li" && !CURATED.includes(t.id)));
+  return section("Puzzle arena", list.filter(t => t.group === "li")) +
+    section("Training halls", list.filter(t => CURATED.includes(t.id))) +
+    section("Mates and tactics by engine", list.filter(t => t.group !== "li" && !CURATED.includes(t.id)));
 }
 
 /* ================= LEVEL SET PICKER ================= */
@@ -6169,7 +6143,7 @@ function showSets(topicId) {
     '<div><h1 class="title" style="font-size:21px">' + esc(src.name) + tip(src.lesson) + '</h1>' +
     '<p class="sub">' + esc(src.sub) + '</p></div></div>' +
     '<div class="statgrid" style="margin-bottom:16px">' +
-      '<div class="stattile"><div class="sv" style="color:var(--gold)">' + elo + (games < 12 ? "?" : "") + '</div><div class="sl">Your ' + (isMath ? "Math" : "Chess") + ' Rating</div></div>' +
+      '<div class="stattile"><div class="sv" style="color:var(--gold)">' + elo + (games < 12 ? "?" : "") + '</div><div class="sl">Your ' + (isMath ? "math" : "chess") + ' rating</div></div>' +
       '<div class="stattile"><div class="sv" style="color:var(--teal)">' + solved + ' / ' + total + '</div><div class="sl">Solved here</div></div>' +
       '<div class="stattile"><div class="sv" style="color:var(--purple)">' + pct + '%</div><div class="sl">Completed</div></div>' +
     '</div>' +
@@ -6179,9 +6153,9 @@ function showSets(topicId) {
         '<button class="diffchip' + ((S.trainBias || "m") === k ? " sel" : "") + '" data-bias="' + k + '">' + lab + '</button>').join("") +
     '</div>' +
     '<div style="text-align:center;margin:6px 0 12px">' +
-      '<button class="btn gold" id="contSetBtn" style="font-size:15px;padding:13px 32px">Start Training</button>' +
+      '<button class="btn gold" id="contSetBtn" style="font-size:15px;padding:13px 32px">Start training</button>' +
       (window.CONTESTS && CONTESTS[topicId] && CONTESTS[topicId].length
-        ? ' <button class="btn" id="testBtn" style="font-size:15px;padding:13px 24px">Practice Test</button>' : '') +
+        ? ' <button class="btn" id="testBtn" style="font-size:15px;padding:13px 24px">Practice test</button>' : '') +
       tip("Each session gives you 10 questions matched to your rating. Questions you have already solved are not repeated." +
         (games < 12 ? " Your first sessions calibrate your rating, so it moves quickly at the start." : ""), true) +
     '</div>'
@@ -6219,6 +6193,7 @@ function startQuiz(topicId) {
     track: isMath ? "math" : "chess", isDaily: false, replayAll
   };
   Q.luckyI = Math.floor(Math.random() * Math.max(1, Q.target));   // one problem per session pays bonus coins
+  setNav(Q.track);
   pickNextProblem();
   renderQuestion(true);
 }
@@ -6271,6 +6246,7 @@ function startTrain(track) {
     track, isDaily: false, isTrain: true, replayAll
   };
   Q.luckyI = Math.floor(Math.random() * Math.max(1, Q.target));   // one problem per session pays bonus coins
+  setNav(Q.track);
   pickNextProblem();
   renderQuestion(true);
 }
@@ -6378,7 +6354,7 @@ function renderQuestion(withLesson) {
     '<div class="card question-card">' + inner + '</div>' +
     '<div class="feedback" id="feedback" role="status" aria-live="polite"></div>' +
     '<div class="quizfoot"><button class="btn hidden" id="nextBtn">Next →</button></div>' +
-    '<div class="keyhint">Keyboard: press A to E to pick a choice, Enter to submit or move on</div>' +
+    '<div class="keyhint">' + (item.type === "mc" ? "Keyboard: press A to E to pick a choice, Enter to move on" : item.type === "num" ? "Keyboard: type your answer, Enter to submit or move on" : "Keyboard: Tab moves around the board, Enter picks a square") + '</div>' +
     (Q.replayAll ? '<p class="sub" style="text-align:center">You have solved every question here. This review session grants a reduced XP bonus.</p>' : '')
   );
   document.getElementById("quitBtn").addEventListener("click", () => {
@@ -6562,6 +6538,7 @@ function grade(good, item, extra) {
     const aa = S.assignments && S.assignments[Q.isAssignment];
     if (aa && en.asgIndex != null && aa.per[en.asgIndex] === null) aa.per[en.asgIndex] = !!good;
   }
+  fitMath(fb);
   save(); renderTopbar(); checkBadges();
   feedbackShownAt = Date.now();
   document.getElementById("nextBtn").classList.remove("hidden");
@@ -7298,7 +7275,7 @@ function showDuelSetup() {
         '<button class="seg" data-r="5">5 rounds</button></div>' +
       '<div style="margin-top:20px;text-align:center"><button class="btn gold" id="duelGo" style="font-size:16px;padding:13px 34px">Fight</button></div>' +
     '</div>' +
-    '<div class="lessonbox"><b>Scoring:</b> a correct answer = 100 points + 2 points per second remaining. Wrong or out of time = 0. Same difficulty for both players every round: pure skill!</div>'
+    '<div class="lessonbox"><b>Scoring:</b> a correct answer = 100 points + 2 points per second remaining. Wrong or out of time = 0. Same difficulty for both players every round: pure skill.</div>'
   );
   document.getElementById("backBtn").addEventListener("click", showBattle);
   let diff = 1, rounds = 3;
@@ -7346,7 +7323,7 @@ function duelInterstitial() {
       '' +
       '<h2>Pass to ' + esc(D.players[D.turn]) + '!</h2>' +
       '<p class="sub">Round ' + (D.round + 1) + ' of ' + D.rounds + ' · ' + D.secs + ' seconds on the clock<br>No peeking, ' + esc(D.players[1 - D.turn]) + '.</p>' +
-      '<div style="margin-top:22px"><button class="btn gold" id="readyBtn" style="font-size:16px;padding:13px 32px">I\'m Ready!</button></div>' +
+      '<div style="margin-top:22px"><button class="btn gold" id="readyBtn" style="font-size:16px;padding:13px 32px">I\'m ready</button></div>' +
     '</div>' + duelScoreboardHtml()
   );
   document.getElementById("readyBtn").addEventListener("click", duelQuestion);
@@ -7405,6 +7382,7 @@ function duelQuestion() {
       fb.innerHTML = '<div class="fb-title">' + (timedOut ? "Time is up." : "Not quite.") + '</div>' +
         (item.type === "num" ? "The answer was <b>" + esc(item.answer) + "</b>. " : "") + fmt(item, item.sol);
     }
+    fitMath(fb);
     document.querySelectorAll(".choice").forEach(x => x.disabled = true);
     const na = document.getElementById("numAns"); if (na) na.disabled = true;
     const ng = document.getElementById("numGo"); if (ng) ng.disabled = true;

@@ -61,7 +61,7 @@ const path = require('path');
   await page.click('#bottomnav button[data-nav="profile"]');
   await page.waitForTimeout(400);
   const ptxt = await page.textContent('#screen-root');
-  ['Ratings', 'Solving', 'Dedication', 'Competition', 'Classroom', 'Hardest Solve', 'Days Active', 'Giant Slays'].every(x => ptxt.includes(x))
+  ['Ratings', 'Solving', 'Dedication', 'Competition', 'Classroom', 'Hardest solve', 'Days active', 'Giant slays'].every(x => ptxt.includes(x))
     ? ok('profile stat sections present') : fail('profile sections missing');
 
   // ---- avatar studio ----

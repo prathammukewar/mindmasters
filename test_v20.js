@@ -239,7 +239,7 @@ const path = require('path');
     await page.waitForTimeout(200);
   }
   txt = await page.textContent('#screen-root');
-  (txt.includes('Victory') && txt.includes('MMC1-')) ? ok('win screen with reply code') : fail('no victory screen');
+  (txt.includes('You win') && txt.includes('MMC1-')) ? ok('win screen with reply code') : fail('no victory screen');
   const cWin = await page.evaluate(() => S.coins);
   cWin >= cChal + 25 ? ok('challenge win pays 25 coins') : fail('win coins: ' + cChal + '->' + cWin);
 
@@ -476,7 +476,7 @@ const path = require('path');
   await page.click('#bottomnav button[data-nav="profile"]');
   await page.waitForTimeout(400);
   txt = await page.textContent('#screen-root');
-  (txt.includes('XP all-time') && txt.includes('XP this season') && txt.includes('Season XP') && txt.includes('Best Season'))
+  (txt.includes('XP all-time') && txt.includes('XP this season') && txt.includes('Season XP') && txt.includes('Best season'))
     ? ok('profile separates all-time XP from season XP') : fail('profile xp labels missing');
   const xpSep = await page.evaluate(() => {
     const x0 = S.xp; const s0 = S.season.xp;

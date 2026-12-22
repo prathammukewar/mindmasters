@@ -1,20 +1,21 @@
-@page{size:Letter;margin:0.62in 0.7in}
+@page{size:Letter;margin:0.55in 0.7in}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:10.6pt/1.5 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1d2027}
+body{font:10pt/1.45 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1d2027}
 h1{font:700 25pt/1.1 "Space Grotesk",sans-serif}
-h2{font:700 13pt/1.25 "Space Grotesk",sans-serif;margin:16pt 0 4pt}
-p{margin:5pt 0}
+h2{font:700 13pt/1.25 "Space Grotesk",sans-serif;margin:12pt 0 3pt}
+p{margin:4pt 0}
 .lede{font-size:12pt;color:#4a4f5c;margin-top:5pt}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:12pt;border:solid #d5d8df;border-width:1px 0;padding:11pt 0;margin:14pt 0 4pt}
 .nums b{display:block;font:700 19pt/1.1 "Space Grotesk",sans-serif;color:#94680f}
 .nums span{font-size:9pt;line-height:1.35;color:#4a4f5c;display:block;margin-top:2pt}
-.shots{display:grid;grid-template-columns:1fr 1fr;gap:12pt;margin:14pt 0 4pt}
-.shots img{width:100%;height:2.15in;object-fit:cover;object-position:top;border:1px solid #c9ccd4;border-radius:6pt;display:block}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:12pt;margin:10pt 0 4pt}
+.shots img{width:100%;height:1.75in;object-fit:cover;object-position:top;border:1px solid #c9ccd4;border-radius:6pt;display:block}
 .cap{font-size:9pt;color:#4a4f5c;margin-top:3pt}
 ol,ul{padding-left:16pt;margin:5pt 0}li{margin:3pt 0}
 .beat{margin-top:11pt;break-inside:avoid}
 .beat h2{margin:0 0 2pt}
 .beat .t{color:#94680f;margin-right:6pt}
 .do{color:#4a4f5c}.say{margin-left:14pt}
-footer{border-top:1px solid #d5d8df;margin-top:18pt;padding-top:7pt;font-size:9pt;color:#4a4f5c;display:flex;justify-content:space-between;gap:16pt}
+footer{border-top:1px solid #d5d8df;margin-top:12pt;padding-top:6pt;font-size:8.5pt;color:#4a4f5c;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16pt}
+footer span{white-space:nowrap}
 a{color:#94680f}

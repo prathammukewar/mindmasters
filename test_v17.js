@@ -45,7 +45,7 @@ const path = require('path');
   await page.fill('#pwConfirm', 'coachpass1');
   await page.click('#startBtn');
   await page.waitForTimeout(700);
-  (await page.textContent('#screen-root')).includes('Your Classes') ? ok('teacher home') : fail('no teacher home');
+  (await page.textContent('#screen-root')).includes('Your classes') ? ok('teacher home') : fail('no teacher home');
 
   // ---- create a class (cloud linked) ----
   await page.click('#newClassBtn');
@@ -190,7 +190,7 @@ const path = require('path');
   // ---- persistence: reload boots to teacher ----
   await page.reload();
   await page.waitForTimeout(1200);
-  (await page.textContent('#screen-root')).includes('Your Classes') ? ok('reload boots into teacher view') : fail('no teacher boot');
+  (await page.textContent('#screen-root')).includes('Your classes') ? ok('reload boots into teacher view') : fail('no teacher boot');
   // switch back to student persists too
   await page.click('#toStudent');
   await page.waitForTimeout(3000);

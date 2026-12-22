@@ -76,7 +76,7 @@ const fs = require('fs');
   await B.evaluate(() => { for (let i = 0; i < 5; i++) { grade(true, Q.entries[Q.i].item); nextQuestion(); } });
   await B.waitForTimeout(500);
   const cmp = await B.evaluate(() => ({ text: document.getElementById('screen-root').textContent, reply: (document.querySelector('.mycode') || {}).textContent || '', btn: !!document.getElementById('shareReply') }));
-  (/Victory/.test(cmp.text) && cmp.btn && /^MMC1-/.test(cmp.reply)) ? ok('5 beats 3: the friend sees Victory and a Send reply button') : fail('compare: ' + cmp.text.slice(0, 120));
+  (/You win/.test(cmp.text) && cmp.btn && /^MMC1-/.test(cmp.reply)) ? ok('5 beats 3: the friend sees the win and a Send reply button') : fail('compare: ' + cmp.text.slice(0, 120));
   // a share sheet that exists but fails must not leave the user with nothing
   await B.evaluate(() => { Object.defineProperty(navigator, 'share', { configurable: true, value: () => Promise.reject(new DOMException('blocked', 'NotAllowedError')) }); });
   await B.click('#shareReply'); await B.waitForTimeout(600);

@@ -70,6 +70,30 @@ function texToSpeech(tex) {
     .replace(/</g, " is less than ").replace(/>/g, " is greater than ").replace(/=/g, " equals ").replace(/"/g, "").replace(/\s+/g, " ").trim();
 }
 
+/* TeX never breaks a line inside \text{...}, so a sentence used as an answer choice would run off
+   a phone. Give it a place to break after each word, but only at the top level of the formula. */
+function breakable(raw) {
+  let out = "", depth = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const m = !depth && /^\\(text|textrm|textbf|textit|mathrm|mbox)\s*\{([^{}$]*)\}/.exec(raw.slice(i, i + 400));
+    if (m && m[2].trim().length > 12 && /[ ~]/.test(m[2].trim()) && !/[\^_]\s*$/.test(out)) {
+      out += m[2].replace(/(\\ |[ ~])(?=[^ ~])/g, "$1\u0001").split("\u0001").map(w => "\\" + m[1] + "{" + w + "}").join("\\allowbreak ");
+      i += m[0].length - 1; continue;
+    }
+    if (raw[i] === "\\") {
+      const c = /^\\([a-zA-Z]+|[^])/.exec(raw.slice(i, i + 40));
+      if (c) {
+        if (c[1] === "left") depth++; else if (c[1] === "right") depth--;
+        if (!depth && raw.length > 60 && /^(sin|cos|tan|cot|log)$/.test(c[1]) && /[}\w)]\s*$/.test(out) && !/\\[a-zA-Z]+\s*$/.test(out)) out += "\\allowbreak ";
+        out += c[0]; i += c[0].length - 1; continue;
+      }
+    }
+    if (raw[i] === "{") depth++; else if (raw[i] === "}") depth--;
+    out += raw[i];
+  }
+  return out;
+}
+
 function texToHtml(str, katexObj, throwOnError) {
   const segs = texSegments(str);
   let html = "";
@@ -78,7 +102,7 @@ function texToHtml(str, katexObj, throwOnError) {
       // the text was HTML-escaped at build time; undo entities inside math before KaTeX
       let raw = seg.s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
       // a row of answer choices is one long formula: let it wrap at the gaps on a narrow screen
-      if (!seg.display && raw.indexOf("\\begin") < 0) raw = raw.replace(/\\q?quad(?![a-zA-Z])|\\hspace\*?\{[^}]*\}/g, "$&\\allowbreak ");
+      if (!seg.display && raw.indexOf("\\begin") < 0) raw = breakable(raw).replace(/\\q?quad(?![a-zA-Z])|\\hspace\*?\{[^}]*\}/g, "$&\\allowbreak ");
       html += '<span role="math" aria-label="' + texToSpeech(raw) + '">' + katexObj.renderToString(raw, {
         throwOnError: !!throwOnError, displayMode: !!seg.display,
         strict: "ignore", output: "html"

@@ -260,7 +260,7 @@ function rollChest(base) {
 function applyLoot(loot) {
   if (loot.t === "coins" || loot.t === "jackpot") {
     earnCoins(loot.coins);
-    return { icon: coinIco(17), label: "+" + loot.coins + " coins", sub: loot.t === "jackpot" ? "the rare jackpot roll" : "" };
+    return { icon: coinIco(17), label: "+" + loot.coins + " coins", sub: loot.t === "jackpot" ? "a rare big chest" : "" };
   }
   if (loot.t === "freeze") {
     S.freezes = (S.freezes || 0) + loot.qty;
@@ -360,7 +360,7 @@ function showChestAnim(opts) {
           '<div class="chline">' + (l.icon || "") + '<span>' + l.label + '</span></div>' +
           (l.sub ? '<div class="chsub2">' + l.sub + '</div>' : '')).join("") +
       '</div>' +
-      (opts.jackpot ? '<div class="chjack">Jackpot</div>' : '') +
+      (opts.jackpot ? '<div class="chjack">Rare chest</div>' : '') +
       '<div class="chtitle">' + (opts.title || "Chest") + '</div>' +
       (opts.sub ? '<div class="chsub">' + opts.sub + '</div>' : '') +
       '<div class="chtap">Tap to collect</div>' +

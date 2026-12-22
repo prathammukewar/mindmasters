@@ -105,9 +105,9 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .section-label{font-family:var(--display);font-size:15px;font-weight:600;color:var(--ink);margin:24px 0 10px;}
 
 /* ---------- welcome ---------- */
-.trustline{font-size:13px;margin:12px auto 0;max-width:400px;}
+p.trustline{font-size:13px;margin:12px auto 0;max-width:400px;}
 #welcome .lead{font-size:16px;color:var(--ink);margin-top:8px;}
-.earlynote{font-size:12.5px;margin-top:14px;}
+p.earlynote{font-size:12.5px;margin-top:14px;}
 .trustline a{color:var(--gold);font-weight:700;}
 #welcome{text-align:center;padding-top:40px;}
 #welcome .biglogo{font-size:64px;margin-bottom:10px;}
@@ -149,11 +149,6 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .track .trainrow{margin-top:12px;display:flex;align-items:center;gap:10px;}
 .track .trainnote{font-size:11.5px;color:var(--muted);}
 
-.daily{display:flex;align-items:center;gap:14px;background:#221d10;border:1px solid #54471f;}
-.daily .dico{font-size:34px;}
-.daily h4{font-size:15px;font-weight:700;color:var(--gold);}
-.daily p{font-size:12.5px;color:var(--muted);margin-top:2px;}
-.daily .btn{margin-left:auto;flex-shrink:0;}
 
 /* ---------- update bar (new version downloaded by the service worker) ---------- */
 #updbar{
@@ -316,7 +311,6 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 
 /* ---------- results ---------- */
 .results{text-align:center;padding:30px 18px;}
-.results .bigemoji{font-size:60px;animation:pop .5s;}
 .results h2{font-size:26px;font-weight:700;margin:10px 0 4px;}
 .results .score{font-size:16px;color:var(--muted);}
 .results .rewards{display:flex;gap:12px;justify-content:center;margin:20px 0;flex-wrap:wrap;}
@@ -357,7 +351,7 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .badge .bico{font-size:36px;}
 .badge h5{font-size:13.5px;font-weight:700;margin:8px 0 3px;}
 .badge p{font-size:11.5px;color:var(--muted);line-height:1.4;}
-.badge.locked{filter:grayscale(1);}
+.badge.locked .bnext{color:var(--muted);}
 .badge.locked .bico{opacity:.4;}
 .badge.locked h5{color:var(--muted);}
 .badge.earned{border-color:#54471f;background:#211d12;}
@@ -425,7 +419,9 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .subcell{width:13px;height:13px;border-radius:3px;display:inline-block;}
 .subcell.ok{background:var(--green);}
 .subcell.no{background:#4a3034;border:1px solid var(--red);}
-.roleseg{display:flex;gap:8px;justify-content:center;margin-bottom:16px;}
+.roleseg{display:flex;gap:8px;justify-content:center;margin:20px 0 16px;}
+#wBelow>div{margin-top:10px;}
+#wBelow>div:first-child{margin-top:20px;}
 .rolebtn{background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:99px;
   padding:9px 20px;font-size:13.5px;font-weight:600;font-family:inherit;}
 .rolebtn.sel{border-color:var(--gold);color:var(--gold);background:#26200f;}
@@ -471,7 +467,8 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 @keyframes floatup{0%{opacity:0;transform:translateY(12px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.1)}30%{transform:scale(1)}100%{opacity:0;transform:translateY(-70px)}}
 
 /* profile stats */
-.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:11px;}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;}
+.statgrid+.card{margin-top:12px;}
 .stattile{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;}
 .stattile .sv{font-size:23px;font-weight:700;}
 .stattile .sl{font-size:11px;color:var(--muted);font-weight:700;margin-top:3px;}
@@ -479,8 +476,6 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .lessonbox b{color:var(--ink);}
 
 /* ---------- image problems (AMC) ---------- */
-.imgbox{background:#fff;border-radius:12px;padding:14px 12px;margin-top:10px;}
-.imgbox img{width:100%;height:auto;display:block;}
 .asyfig{background:#fff;border-radius:10px;padding:10px;margin:10px auto;display:table;max-width:100%;overflow-x:auto;}
 .asyfig svg{max-width:min(100%,430px);height:auto;display:block;margin:0 auto;}
 .asyfig-zoom{display:block;cursor:zoom-in;padding:12px;}
@@ -503,12 +498,11 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
   #bottomnav button{flex:1;min-width:0;padding:8px 0 7px;}
   .statchips{flex-wrap:nowrap;gap:6px;}
   .statchips .chip{font-size:12px;padding:4px 9px;}
-  .statchips .chip.xp,#topbar .brand span:last-child{display:none;}
+  .statchips .chip.xp,.lvtitle,#topbar .brand span:last-child{display:none;}
   .lbinput,.codebox{font-size:16px;}
 }
 .choices.five{grid-template-columns:repeat(5,1fr);}
 .choices.five .choice{text-align:center;font-size:16px;font-weight:700;padding:12px 4px;}
-.contest-tag{font-size:12px;color:var(--muted);font-weight:700;}
 
 /* ---------- board upgrades: bubbles, slide, check ---------- */
 .sq.hint::after{content:'';position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(20,90,45,.55);box-shadow:0 0 0 2px rgba(255,255,255,.25) inset;}
@@ -529,7 +523,6 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .timerwrap>div{height:100%;border-radius:99px;background:var(--gold);transition:width .95s linear;}
 .timernum{text-align:center;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px;}
 .passcard{text-align:center;padding:44px 18px;}
-.passcard .bigemoji{font-size:56px;}
 .passcard h2{font-size:24px;font-weight:700;margin:12px 0 6px;}
 .duelsetup label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:14px 0 6px;}
 .duelsetup input[type=text]{width:100%;padding:12px 15px;font-size:15px;font-weight:700;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink);outline:none;}
@@ -560,6 +553,9 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 .todaycard{padding:13px 18px 11px;}
 .todayhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
 .todaystreak{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;color:var(--muted);}
+.todayhead>b{white-space:nowrap;}
+.mathscroll{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;}
+.chip:has(>span:empty){display:none;}
 .todaystreak>span{display:inline-flex;align-items:center;gap:4px;}
 .todaystreak .tdstreak{color:var(--orange);}
 .todayrow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid rgba(255,255,255,.05);font-size:13.5px;font-weight:600;}
@@ -590,6 +586,7 @@ p.sub{color:var(--muted);font-size:14px;line-height:1.5;}
 @keyframes chfade{from{opacity:0;}to{opacity:1;}}
 .chestwrap{position:relative;text-align:center;padding:30px 40px;}
 .chestsvg{position:relative;z-index:2;animation:chestshake .32s ease-in-out 3;}
+.chestsvg{overflow:visible;}
 .chestov.open .chestsvg{animation:none;}
 @keyframes chestshake{0%,100%{transform:rotate(0);}25%{transform:rotate(-7deg);}75%{transform:rotate(7deg);}}
 .clid{transform-origin:18px 46px;transition:transform .5s cubic-bezier(.34,1.56,.64,1);}
@@ -695,7 +692,7 @@ table.rpt{width:100%;border-collapse:collapse;margin-top:8px;}
 <div id="bottomnav" class="hidden" role="navigation" aria-label="Main sections">
   <button data-nav="home" data-tip="Today's checklist, your arenas and your trophy case"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg></span>Home</button>
   <button data-nav="math" data-tip="Practice by contest or by topic"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 5h14M12 5 6.5 19M12 5l5.5 14"/><path d="M8.2 14.5h7.6"/></svg></span>Math</button>
-  <button data-nav="chess" data-tip="Puzzles, drills and full games"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h8M9 17.5h6M14.5 17.5c1.2-2.4 2-4.6 2-7A6 6 0 0 0 8 8.6c0 1 .5 1.9 1.4 2.4l-1.6 3.3c-.4.9.2 1.7 1.2 1.7"/><circle cx="10.5" cy="7" r=".6" fill="currentColor"/></svg></span>Chess</button>
+  <button data-nav="chess" data-tip="Puzzles, drills and full games"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6.5" r="3"/><path d="M9 11h6M10.5 11c0 2.8-.8 4.6-2.5 6h8c-1.7-1.4-2.5-3.2-2.5-6M6.5 20.5h11"/></svg></span>Chess</button>
   <button data-nav="battle" data-tip="Duel a friend at math or play chess head to head"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 12.5 12.5M20 4 7.5 16.5"/><path d="M4 20l3.5-3.5M20 20l-3.5-3.5"/><path d="M5.5 14.5 4 20l5.5-1.5M18.5 14.5 20 20l-5.5-1.5"/></svg></span>Battle</button>
   <button data-nav="badges" data-tip="Everything you have earned so far"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="m9 13.5-2 7 5-2.5 5 2.5-2-7"/></svg></span>Badges</button>
   <button data-nav="profile" data-tip="Your stats, rating chart, settings and backups"><span class="nico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.3-3.4 4.1-5 7.5-5s6.2 1.6 7.5 5"/></svg></span>Profile</button>

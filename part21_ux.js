@@ -181,6 +181,7 @@ function dialogOn(ov, first) {
   document.addEventListener("keydown", key);
   ov.addEventListener("click", e => { if (e.target === ov) ov.closeDialog(); });
   document.body.appendChild(ov);
+  fitMath(ov);
   if (first) first.focus({ preventScroll: true });
 }
 

@@ -650,55 +650,6 @@ function showAssignmentReport(aid) {
   document.getElementById("backAsg").addEventListener("click", showAssignmentsHome);
 }
 
-/* ---- class health: who trained, who went quiet (needs the Class Cloud) ---- */
-function renderClassHealth(cls) {
-  const box = document.getElementById("healthBox");
-  if (!box) return;
-  box.innerHTML = '<div class="card" style="padding:13px 18px"><p class="sub" style="margin:0">Loading roster\u2026</p></div>';
-  try {
-    fetch(clsCloudPath(cls) + ".json").then(r => r.json()).then(data => {
-      const rows = [];
-      if (data && typeof data === "object") {
-        for (const [k, v] of Object.entries(data)) {
-          if (k === "assignments" || k === "subs") continue;
-          if (v && typeof v === "object" && v.name) rows.push(v);
-        }
-      }
-      if (!rows.length) {
-        box.innerHTML = '<div class="card" style="padding:13px 18px"><p class="sub" style="margin:0">No students have synced to this class cloud yet. They connect from their Leaderboard screen.</p></div>';
-        return;
-      }
-      const today = todayStr();
-      const quietDays = ts => {
-        if (!ts) return 999;
-        const d = Math.round((new Date(today) - new Date(String(ts).slice(0, 10))) / 86400000);
-        return isNaN(d) ? 999 : Math.max(0, d);
-      };
-      rows.sort((a, b) => quietDays(a.ts) - quietDays(b.ts) || (+b.xp || 0) - (+a.xp || 0));
-      const quietN = rows.filter(r => quietDays(r.ts) >= 3).length;
-      box.innerHTML =
-        '<div class="card" style="padding:9px 18px 12px">' +
-        '<p class="sub" style="margin:6px 0 8px">' + rows.length + (rows.length === 1 ? " student" : " students") + " on the cloud" +
-          (quietN ? ' \u00b7 <b style="color:var(--red)">' + quietN + ' quiet 3+ days</b>' : " \u00b7 everyone active this week") + '</p>' +
-        rows.map(r => {
-          const q = quietDays(r.ts);
-          const flag = q >= 7 ? '<span style="color:var(--red);font-weight:700">quiet ' + q + ' days</span>'
-            : q >= 3 ? '<span style="color:var(--orange);font-weight:700">quiet ' + q + ' days</span>'
-            : q === 0 ? '<span style="color:var(--green);font-weight:700">active today</span>'
-            : '<span style="color:var(--muted)">' + q + (q === 1 ? ' day ago' : ' days ago') + '</span>';
-          return '<div class="pickrow">' +
-            '<div style="flex:1;min-width:0"><b style="font-size:13px">' + esc(String(r.name).slice(0, 20)) + '</b>' +
-            '<div style="font-size:11.5px;color:var(--muted)">' + (+r.ct || 0) + ' solved \u00b7 streak ' + (+r.st || 0) +
-            ((+r.sx || 0) ? ' \u00b7 season ' + (+r.sx) + ' XP' : '') + '</div></div>' + flag + '</div>';
-        }).join("") + '</div>';
-    }).catch(() => {
-      box.innerHTML = '<div class="card" style="padding:13px 18px"><p class="sub" style="margin:0">Could not reach the Class Cloud. Check the internet connection and the cloud link in Settings.</p></div>';
-    });
-  } catch (e) {
-    box.innerHTML = '<div class="card" style="padding:13px 18px"><p class="sub" style="margin:0">Could not reach the Class Cloud.</p></div>';
-  }
-}
-
 /* ---- weekly refresh: same topics and difficulty, brand new problems ---- */
 function refreshAssignment(cid, aid) {
   const cls = classById(cid);

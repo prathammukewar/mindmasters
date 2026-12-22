@@ -12,7 +12,7 @@
       '<h1>MindMasters Academy</h1>' +
       '<p class="sub lead">Contest math and chess puzzles, picked for your level</p>' +
       (o.editing ? '' :
-        '<p class="sub trustline">I coach North South Foundation math and CheckMates chess, and I built this for my own students. It is free, and nothing you do here leaves this device.' +
+        '<p class="sub trustline">I coach North South Foundation math and CheckMates chess, and I built this for my own students. It is free, and your work stays on this device unless you share it.' +
           (o.about ? ' <a href="about/" id="aboutLink">More about it</a>' : '') + '</p>' +
         '<div class="roleseg" role="group" aria-label="Who is signing up">' +
           '<button class="rolebtn' + (student ? ' sel' : '') + '" data-role="student" aria-pressed="' + student + '">I am a student</button>' +

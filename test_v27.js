@@ -80,8 +80,8 @@ const path = require('path'), fs = require('fs'), http = require('http');
   check(await ans() === 'C - - - - - @0', 'an answer can be changed on the spot', await ans());
   await p.click('#testNext'); await p.click('.choice >> nth=0'); await p.click('.choice >> nth=0');
   check(await ans() === 'C - - - - - @1', 'tapping an answer again clears it', await ans());
-  await p.click('#testMark'); await p.keyboard.press('Enter'); await p.keyboard.press('d'); await p.keyboard.press('ArrowLeft');
-  check(await ans() === 'C -* D - - - @1', 'mark for later, Enter for next, letters to answer and arrows to go back', await ans());
+  await p.click('#testMark'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('d'); await p.keyboard.press('ArrowLeft');
+  check(await ans() === 'C -* D - - - @1', 'mark for later, letters to answer, arrows to move', await ans());
   await p.click('.testcell >> nth=0'); check((await p.$eval('.choice.picked', b => b.dataset.ci)) === '2' && /2 of 25 answered/.test(await p.textContent('#testCount')), 'the grid jumps to a question with its answer still showing');
   await p.click('#quitBtn'); await p.click('#mmYes'); await p.evaluate(() => showHome());
   check(/in progress/.test(await p.textContent('.draftcard')) && /2 of 25 answered/.test(await p.textContent('.draftcard')), 'leaving keeps the test, and the home screen offers it back');
@@ -120,6 +120,11 @@ const path = require('path'), fs = require('fs'), http = require('http');
   r = await p.evaluate(() => { let n = 0, bad = 0; MATH_TOPICS.forEach(t => t.problems.forEach(q => (q.figs || []).forEach(f => { n++; const s = figSvg(f); if (/='@/.test(s) || / d=''/.test(s) || !/^<(svg|img)/.test(s.trim())) bad++; }))); return { n, bad, nofig: MATH_TOPICS.flatMap(t => t.problems).filter(q => q.nofig).length }; });
   check(r.n > 1000 && !r.bad && r.nofig === 4, 'all ' + r.n + ' diagrams unpack', r);
 
+  // ---- phones: long choices wrap, wide formulas shrink ----
+  { const ph = await fresh(390, 844); await ph.goto(FILE); await ph.fill('#nameInput', 'Lu'); await ph.click('#startBtn'); await ph.waitForTimeout(400);
+    r = await ph.evaluate(() => { S.onboarded = 1; S.tourDone = 1; const at = (tid, re) => { const gi = topicItems(tid).findIndex(q => re.test(q.q)); Q = { topicId: tid, entries: [{ item: topicItems(tid)[gi], gi }], i: 0, target: 1, correctThisRun: 0, xpThisRun: 0, eloStart: 800, name: 'x', track: 'math' }; renderQuestion(false); const box = document.querySelector('.qtext'), edge = box.getBoundingClientRect().right; return { over: Math.round(Math.max(...[...box.querySelectorAll('.katex-base')].map(b => b.getBoundingClientRect().right)) - edge), page: document.documentElement.scrollWidth - innerWidth }; }; const out = [at('amc12', /2016 AMC 12A · #5\]/), at('amc8', /2024 AMC 8 · #1\]/)]; Q = null; showHome(); const bar = document.getElementById('topbar'); out.push({ over: Math.round(Math.max(...[...bar.querySelectorAll('.chip')].map(c => c.getBoundingClientRect().right)) - bar.getBoundingClientRect().right + 10), page: document.documentElement.scrollWidth - innerWidth }); return out; });
+    check(r.every(x => x.over <= 2 && x.page <= 0), 'on a phone, long answer choices wrap, a wide formula shrinks, and the top bar fits', r); await ph.close(); }
+
   // ---- no emoji in the interface (faces are the exception) ----
   r = await p.evaluate(() => { const bad = {}; const look = n => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style,.av,.avatar-pick,.shopitem,.loginav,#heroAv,.confetti').forEach(x => x.remove()); const m = c.textContent.match(/[\u{1F000}-\u{1FAFF}\u2600-\u2604\u2606-\u26FF\u2702\u2728\u2744\u2B50]/gu); if (m) bad[n] = m.join(''); }; Q = null; showHome(); look('home'); showTrack('math'); look('math'); showTrack('chess'); look('chess'); showProfile(); look('profile'); showBadges(); look('badges'); showBattle(); look('battle'); showDuelSetup(); look('duel'); showAssignmentsHome(); look('assignments'); return bad; });
   check(!Object.keys(r).length, 'no emoji left in the interface', r);
@@ -130,7 +135,10 @@ const path = require('path'), fs = require('fs'), http = require('http');
   await T1.click('[data-view] >> nth=0'); await T1.waitForTimeout(150); await T1.click('.viewq summary');
   r = await T1.evaluate(() => ({ q: document.querySelector('.viewq .qtext').textContent.length, a: /Answer: [A-E]/.test(document.querySelector('.viewsol').textContent), role: document.querySelector('.panel').getAttribute('role') }));
   check(r.q > 20 && r.a && r.role === 'dialog', 'a teacher can read a problem and its answer before adding it', r);
-  await T1.click('[data-close]'); await T1.click('#autoPick'); await T1.fill('#asgTitle', 'Week 1'); await T1.click('#createAsg'); await T1.waitForTimeout(300);
+  await T1.click('[data-close]');
+  r = await T1.evaluate(() => { const nm = 'The "A" team\' <b>x</b>'; TS.classes[0].name = nm; showClass('c1'); const h = document.querySelector('h1.title').textContent; BLD = null; showBuilder('c1'); BLD.title = nm; BLD.topicId = 'amc8'; showBuilder('c1'); const v = document.getElementById('asgTitle').value; BLD.title = ''; TS.classes[0].name = 'Tuesday'; showBuilder('c1'); return { h, v, ok: h === nm && v === nm }; });
+  check(r.ok, 'quotes and angle brackets in a name are kept as text', r);
+  await T1.click('#autoPick'); await T1.fill('#asgTitle', 'Week 1'); await T1.click('#createAsg'); await T1.waitForTimeout(300);
   const aLink = await T1.evaluate(() => { const c = TS.classes[0]; return deepLinkFor('a', assignmentCode(c, c.assignments[0])); });
   const St = await fresh(); await St.goto(FILE + aLink.slice(aLink.indexOf('#'))); await St.fill('#nameInput', 'Ana'); await St.click('#startBtn'); await St.waitForTimeout(500);
   await St.evaluate(() => { while (Q.isAssignment && Q.i < Q.entries.length) { grade(Q.i % 2 === 0, Q.entries[Q.i].item); nextQuestion(); if (!document.querySelector('.quizhead')) break; } }); await St.waitForTimeout(300);

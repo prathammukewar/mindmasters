@@ -47,7 +47,7 @@
     MATH_TOPICS.push({
       id: "olymp", name: "Olympiad Peak", icon: "🗻", color: "#4a1010", group: "comp",
       sub: TEXT_BANK.olymp.length + " real olympiad problems: the hardest bank in the app", diff: 4,
-      lesson: "Genuine olympiad problems (IMO-family and national olympiads). These are meant to take a LONG time. Answers are numeric; full rigor lives in the official solutions. Scale the mountain one problem at a time!",
+      lesson: "Genuine olympiad problems (IMO-family and national olympiads). These are meant to take a LONG time. Answers are numeric; full rigor lives in the official solutions. Scale the mountain one problem at a time.",
       problems: TEXT_BANK.olymp
     });
   }
@@ -116,18 +116,18 @@
         type: "board", diff, kind: "mate1", tag: "Mate in 1", nm: p.nmates || 1,
         q: "Find the checkmate in ONE move! (Any mating move counts.)",
         fen: p.fen, solutions: [p.sol],
-        sol: "One winning move: <b>" + p.sol[0] + " → " + p.sol[1] + "</b>" + (p.nmates > 1 ? " (other mates exist too; any counts!)" : "") + ". Always scan every check first!"
+        sol: "One winning move: <b>" + p.sol[0] + " → " + p.sol[1] + "</b>" + (p.nmates > 1 ? " (other mates exist too; any counts!)" : "") + ". Always scan every check first."
       };
       if (p.kind === "mate2") return {
         type: "board", diff, kind: "mate2", tag: "Mate in 2",
-        q: "Force checkmate in TWO moves: find the one key move, then finish the job!",
+        q: "Force checkmate in TWO moves: find the one key move, then finish the job.",
         fen: p.fen, solutions: [p.sol],
-        sol: "The key move is <b>" + p.sol[0] + " → " + p.sol[1] + "</b>; after any reply, a mate-in-1 follows. Forcing moves first!"
+        sol: "The key move is <b>" + p.sol[0] + " → " + p.sol[1] + "</b>; after any reply, a mate-in-1 follows. Forcing moves first."
       };
       const tgtName = p.tgt || "piece";
       return {
         type: "board", diff, kind: "move", tag: "Win the " + tgtName,
-        q: "White to move: win the " + tgtName + " by force!",
+        q: "White to move: win the " + tgtName + " by force.",
         fen: p.fen, solutions: p.sol,
         sol: "<b>" + p.sol[0][0] + " → " + p.sol[0][1] + "</b>! Whatever Black tries, the " + tgtName + " can't be saved."
       };
@@ -138,7 +138,7 @@
     // trimmed warm-up drills (single-movers, for beginners)
     addModule("mate1h", "Mate Warm-Ups I", "⚡", "#123c63",
       "Queen & rook mates in one: quick pattern drills", 2,
-      "Heavy pieces build walls. The queen mates with king support or against the edge; rooks rule ranks and files. In every puzzle a <b>one-move checkmate</b> exists, and ANY mate you find counts!",
+      "Heavy pieces build walls. The queen mates with king support or against the edge; rooks rule ranks and files. In every puzzle a <b>one-move checkmate</b> exists, and ANY mate you find counts.",
       CHESS_GEN.mate1h.slice(0, 100));
     addModule("mate1m", "Mate Warm-Ups II", "🎯", "#4a2a63",
       "Knight, bishop & pawn mates in one: trickier patterns", 3,
@@ -154,7 +154,7 @@
       CHESS_GEN.forks.slice(0, 100));
     addModule("hanging", "Loose Piece Patrol", "🕵️", "#0e4d3c",
       "Spot the one undefended piece and take it", 2,
-      "'Loose pieces drop off!' In each position exactly <b>one</b> black piece hangs with no protection. Find it, take it, keep it.",
+      "'Loose pieces drop off.' In each position exactly <b>one</b> black piece hangs with no protection. Find it, take it, keep it.",
       CHESS_GEN.hanging.slice(0, 80));
     addModule("skewers", "Skewer School", "🍢", "#5b3a10",
       "Check first, collect what's hiding behind", 3,
@@ -188,7 +188,7 @@
       CHESS_MODULES.push({
         id: "combos", name: "Combination Clinic", icon: "🔗", color: "#0d3a2e", diff: 4,
         sub: MINED_PUZZLES.combos.length + " multi-move winning combinations from real games",
-        lesson: "The hardest skill in chess: a <b>combination</b>: a forced multi-move sequence that wins decisive material. Only one move works at each step, and Black always plays the best defense. Calculate before you touch!",
+        lesson: "The hardest skill in chess: a <b>combination</b>: a forced multi-move sequence that wins decisive material. Only one move works at each step, and Black always plays the best defense. Calculate before you touch.",
         items: MINED_PUZZLES.combos.map(lineItem)
       });
     }
@@ -497,25 +497,6 @@ function prog(id) {
 }
 function correctCount(id) { return Object.keys(prog(id).correct).length; }
 function topicComplete(id) { return correctCount(id) >= topicItems(id).length; }
-function perfectCount() { return allTopics().filter(t => topicComplete(t.id)).length; }
-
-/* ---- level sets: topics are split into sets of 10 ---- */
-const SET_SIZE = 10;
-function setCount(id) { return Math.ceil(topicItems(id).length / SET_SIZE); }
-function setSolvedCount(id, si) {
-  const items = topicItems(id), p = prog(id);
-  let c = 0;
-  for (let gi = si * SET_SIZE; gi < Math.min(items.length, (si + 1) * SET_SIZE); gi++) if (p.correct[gi]) c++;
-  return c;
-}
-function setSize(id, si) { return Math.min(topicItems(id).length, (si + 1) * SET_SIZE) - si * SET_SIZE; }
-function setsCompletedTotal() {
-  let n = 0;
-  for (const t of allTopics())
-    for (let si = 0; si < setCount(t.id); si++)
-      if (setSolvedCount(t.id, si) >= setSize(t.id, si)) n++;
-  return n;
-}
 
 /* ---- tiered badges (5 stars each: Bronze → Silver → Gold → Platinum → Diamond) ---- */
 const TIER_NAMES = ["Bronze", "Silver", "Gold", "Platinum", "Diamond"];
@@ -829,7 +810,7 @@ function reviewDue() {
 /* ---- topbar / nav ---- */
 function renderTopbar() {
   const li = levelInfo(S.xp);
-  document.getElementById("chipLevel").textContent = "Lv " + li.lvl + " · " + li.title;
+  document.getElementById("chipLevel").innerHTML = "Lv " + li.lvl + '<span class="lvtitle"> · ' + esc(li.title) + '</span>';
   document.getElementById("chipXP").textContent = S.xp + " XP";
   document.getElementById("chipStreak").textContent = streakNow() + " day streak";
   document.getElementById("chipCoins").textContent = (S.coins || 0) + (S.coins === 1 ? " coin" : " coins");
@@ -856,8 +837,27 @@ function setScreen(html) {
   if (typeof hideTooltip === "function") hideTooltip();
   ROOT.innerHTML = '<div class="screen">' + html + '</div>';
   a11yEnhance(ROOT);
+  fitMath(ROOT);
   window.scrollTo(0, 0);
   try { ROOT.focus({ preventScroll: true }); } catch (e) {}   // screen readers announce the new screen
+}
+
+/* ---- formulas wider than the screen shrink to fit; past a readable size they scroll sideways ---- */
+function fitMath(root) {
+  const size = (el, room, need) => {
+    const k = room / need * 0.98;
+    el.style.fontSize = (Math.max(0.68, k) * 100).toFixed(1) + "%";
+    return k >= 0.68;
+  };
+  root.querySelectorAll(".katex-display").forEach(d => {
+    if (d.clientWidth && d.scrollWidth > d.clientWidth + 1 && !size(d, d.clientWidth, d.scrollWidth)) d.tabIndex = 0;
+  });
+  if (root.clientWidth < 700) root.querySelectorAll(".katex-base").forEach(b => {
+    if (b.closest(".katex-display") || b.closest(".mathscroll") || !b.offsetWidth) return;
+    const box = b.closest(".qtext,.feedback,.viewsol,.viewq,p,li") || root, cs = getComputedStyle(box);
+    const room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    if (room > 0 && b.offsetWidth > room + 1 && !size(b.closest(".katex"), room, b.offsetWidth)) { const m = b.closest("[role=math]"); if (m) { m.classList.add("mathscroll"); m.tabIndex = 0; } }
+  });
 }
 
 /* ---- accessibility pass over freshly rendered markup ----
@@ -885,7 +885,7 @@ function a11yEnhance(root) {
     });
   });
 }
-function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
 /* hoverable info dot: keeps screens clean, details on demand */
 function tip(text, left) {
   return '<span class="tip' + (left ? ' left' : '') + '" tabindex="0"><span class="tipdot">i</span><span class="tipbox">' + text + '</span></span>';
@@ -1265,13 +1265,14 @@ function renderTopicList(track, list) {
     ? '<div class="section-label">' + label + '</div><div class="topiclist">' + arr.map(t => topicCardHtml(track, t)).join("") + '</div>'
     : "";
   if (track === "math") {
-    return section("Practice by Competition", list.filter(t => t.group === "comp")) +
-      section("Practice by Topic", list.filter(t => t.group !== "comp"));
+    const order = ["amc8", "amc10", "amc12", "amc", "aime", "olymp"];   // easiest first
+    return section("Practice by competition", list.filter(t => t.group === "comp").sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))) +
+      section("Practice by topic", list.filter(t => t.group !== "comp"));
   }
   const CURATED = ["openings", "tactics", "endgames", "strategy"];
-  return section("Puzzle Arena", list.filter(t => t.group === "li")) +
-    section("Training Halls", list.filter(t => CURATED.includes(t.id))) +
-    section("Engine Forge", list.filter(t => t.group !== "li" && !CURATED.includes(t.id)));
+  return section("Puzzle arena", list.filter(t => t.group === "li")) +
+    section("Training halls", list.filter(t => CURATED.includes(t.id))) +
+    section("Mates and tactics by engine", list.filter(t => t.group !== "li" && !CURATED.includes(t.id)));
 }
 
 /* ================= LEVEL SET PICKER ================= */
@@ -1290,7 +1291,7 @@ function showSets(topicId) {
     '<div><h1 class="title" style="font-size:21px">' + esc(src.name) + tip(src.lesson) + '</h1>' +
     '<p class="sub">' + esc(src.sub) + '</p></div></div>' +
     '<div class="statgrid" style="margin-bottom:16px">' +
-      '<div class="stattile"><div class="sv" style="color:var(--gold)">' + elo + (games < 12 ? "?" : "") + '</div><div class="sl">Your ' + (isMath ? "Math" : "Chess") + ' Rating</div></div>' +
+      '<div class="stattile"><div class="sv" style="color:var(--gold)">' + elo + (games < 12 ? "?" : "") + '</div><div class="sl">Your ' + (isMath ? "math" : "chess") + ' rating</div></div>' +
       '<div class="stattile"><div class="sv" style="color:var(--teal)">' + solved + ' / ' + total + '</div><div class="sl">Solved here</div></div>' +
       '<div class="stattile"><div class="sv" style="color:var(--purple)">' + pct + '%</div><div class="sl">Completed</div></div>' +
     '</div>' +
@@ -1300,9 +1301,9 @@ function showSets(topicId) {
         '<button class="diffchip' + ((S.trainBias || "m") === k ? " sel" : "") + '" data-bias="' + k + '">' + lab + '</button>').join("") +
     '</div>' +
     '<div style="text-align:center;margin:6px 0 12px">' +
-      '<button class="btn gold" id="contSetBtn" style="font-size:15px;padding:13px 32px">Start Training</button>' +
+      '<button class="btn gold" id="contSetBtn" style="font-size:15px;padding:13px 32px">Start training</button>' +
       (window.CONTESTS && CONTESTS[topicId] && CONTESTS[topicId].length
-        ? ' <button class="btn" id="testBtn" style="font-size:15px;padding:13px 24px">Practice Test</button>' : '') +
+        ? ' <button class="btn" id="testBtn" style="font-size:15px;padding:13px 24px">Practice test</button>' : '') +
       tip("Each session gives you 10 questions matched to your rating. Questions you have already solved are not repeated." +
         (games < 12 ? " Your first sessions calibrate your rating, so it moves quickly at the start." : ""), true) +
     '</div>'
@@ -1340,6 +1341,7 @@ function startQuiz(topicId) {
     track: isMath ? "math" : "chess", isDaily: false, replayAll
   };
   Q.luckyI = Math.floor(Math.random() * Math.max(1, Q.target));   // one problem per session pays bonus coins
+  setNav(Q.track);
   pickNextProblem();
   renderQuestion(true);
 }
@@ -1392,6 +1394,7 @@ function startTrain(track) {
     track, isDaily: false, isTrain: true, replayAll
   };
   Q.luckyI = Math.floor(Math.random() * Math.max(1, Q.target));   // one problem per session pays bonus coins
+  setNav(Q.track);
   pickNextProblem();
   renderQuestion(true);
 }
@@ -1499,7 +1502,7 @@ function renderQuestion(withLesson) {
     '<div class="card question-card">' + inner + '</div>' +
     '<div class="feedback" id="feedback" role="status" aria-live="polite"></div>' +
     '<div class="quizfoot"><button class="btn hidden" id="nextBtn">Next →</button></div>' +
-    '<div class="keyhint">Keyboard: press A to E to pick a choice, Enter to submit or move on</div>' +
+    '<div class="keyhint">' + (item.type === "mc" ? "Keyboard: press A to E to pick a choice, Enter to move on" : item.type === "num" ? "Keyboard: type your answer, Enter to submit or move on" : "Keyboard: Tab moves around the board, Enter picks a square") + '</div>' +
     (Q.replayAll ? '<p class="sub" style="text-align:center">You have solved every question here. This review session grants a reduced XP bonus.</p>' : '')
   );
   document.getElementById("quitBtn").addEventListener("click", () => {
@@ -1683,6 +1686,7 @@ function grade(good, item, extra) {
     const aa = S.assignments && S.assignments[Q.isAssignment];
     if (aa && en.asgIndex != null && aa.per[en.asgIndex] === null) aa.per[en.asgIndex] = !!good;
   }
+  fitMath(fb);
   save(); renderTopbar(); checkBadges();
   feedbackShownAt = Date.now();
   document.getElementById("nextBtn").classList.remove("hidden");
@@ -2419,7 +2423,7 @@ function showDuelSetup() {
         '<button class="seg" data-r="5">5 rounds</button></div>' +
       '<div style="margin-top:20px;text-align:center"><button class="btn gold" id="duelGo" style="font-size:16px;padding:13px 34px">Fight</button></div>' +
     '</div>' +
-    '<div class="lessonbox"><b>Scoring:</b> a correct answer = 100 points + 2 points per second remaining. Wrong or out of time = 0. Same difficulty for both players every round: pure skill!</div>'
+    '<div class="lessonbox"><b>Scoring:</b> a correct answer = 100 points + 2 points per second remaining. Wrong or out of time = 0. Same difficulty for both players every round: pure skill.</div>'
   );
   document.getElementById("backBtn").addEventListener("click", showBattle);
   let diff = 1, rounds = 3;
@@ -2467,7 +2471,7 @@ function duelInterstitial() {
       '' +
       '<h2>Pass to ' + esc(D.players[D.turn]) + '!</h2>' +
       '<p class="sub">Round ' + (D.round + 1) + ' of ' + D.rounds + ' · ' + D.secs + ' seconds on the clock<br>No peeking, ' + esc(D.players[1 - D.turn]) + '.</p>' +
-      '<div style="margin-top:22px"><button class="btn gold" id="readyBtn" style="font-size:16px;padding:13px 32px">I\'m Ready!</button></div>' +
+      '<div style="margin-top:22px"><button class="btn gold" id="readyBtn" style="font-size:16px;padding:13px 32px">I\'m ready</button></div>' +
     '</div>' + duelScoreboardHtml()
   );
   document.getElementById("readyBtn").addEventListener("click", duelQuestion);
@@ -2526,6 +2530,7 @@ function duelQuestion() {
       fb.innerHTML = '<div class="fb-title">' + (timedOut ? "Time is up." : "Not quite.") + '</div>' +
         (item.type === "num" ? "The answer was <b>" + esc(item.answer) + "</b>. " : "") + fmt(item, item.sol);
     }
+    fitMath(fb);
     document.querySelectorAll(".choice").forEach(x => x.disabled = true);
     const na = document.getElementById("numAns"); if (na) na.disabled = true;
     const ng = document.getElementById("numGo"); if (ng) ng.disabled = true;

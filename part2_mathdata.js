@@ -6,7 +6,7 @@ const MATH_TOPICS = [
 {
   id:"arith", name:"Number Ninja", icon:"🥷", color:"#123c63",
   sub:"Arithmetic, fractions, percents & averages", diff:1,
-  lesson:"Master the building blocks: fractions need a <b>common denominator</b> to add, percents mean <b>per hundred</b>, and averages are <b>total ÷ count</b>. Speed and accuracy here power everything else!",
+  lesson:"Master the building blocks: fractions need a <b>common denominator</b> to add, percents mean <b>per hundred</b>, and averages are <b>total ÷ count</b>. Speed and accuracy here power everything else.",
   problems:[
     {type:"mc", diff:1, q:"What is 3/4 + 1/6?", choices:["11/12","4/10","5/6","7/12"], ci:0,
      sol:"Common denominator 12: 3/4 = 9/12 and 1/6 = 2/12, so 9/12 + 2/12 = 11/12."},
@@ -87,7 +87,7 @@ const MATH_TOPICS = [
     {type:"num", diff:2, q:"What is 1 + 2 + 3 + ⋯ + 100?", answer:5050,
      sol:"Gauss's trick: pair 1+100, 2+99, … giving 50 pairs of 101. Sum = 50 × 101 = 5050."},
     {type:"num", diff:2, q:"What is the value of x² + 6x + 9 when x = 7?", answer:100,
-     sol:"x² + 6x + 9 = (x+3)². At x = 7: (7+3)² = 100. Spotting the perfect square saves arithmetic!"},
+     sol:"x² + 6x + 9 = (x+3)². At x = 7: (7+3)² = 100. Spotting the perfect square saves arithmetic."},
     {type:"num", diff:2, q:"If x + y = 12 and x − y = 4, what is x?", answer:8,
      sol:"Add the equations: 2x = 16, so x = 8."},
     {type:"num", diff:2, q:"If 3^(x+1) = 81, what is x?", answer:3,
@@ -122,7 +122,7 @@ const MATH_TOPICS = [
     {type:"num", diff:3, q:"Two similar triangles have sides in ratio 2:3. The smaller has area 12. What is the larger's area?", answer:27,
      sol:"Areas scale as the square of the side ratio: 12 × (3/2)² = 12 × 9/4 = 27."},
     {type:"num", diff:2, q:"A triangle's angles are in the ratio 1:2:3. What is the largest angle (in degrees)?", answer:90,
-     sol:"The parts sum to 6, so each part is 180/6 = 30°. Largest = 3 × 30° = 90°: it's a right triangle!"},
+     sol:"The parts sum to 6, so each part is 180/6 = 30°. Largest = 3 × 30° = 90°: it's a right triangle."},
     {type:"num", diff:2, q:"What is the distance between the points (0, 0) and (6, 8)?", answer:10,
      sol:"Distance = √(6² + 8²) = √100 = 10. (A scaled 3-4-5 triple!)"}
   ]
@@ -211,7 +211,7 @@ const MATH_TOPICS = [
     {type:"num", diff:3, q:"What is the angle (in degrees) between the hands of a clock at 3:30?", answer:75,
      sol:"Angle = |30·3 − 5.5·30| = |90 − 165| = 75°."},
     {type:"num", diff:3, q:"What is the sum of the coefficients of (2x − 1)³?", answer:1,
-     sol:"Plug in x = 1: (2·1 − 1)³ = 1³ = 1. Substituting x = 1 always gives the coefficient sum!"},
+     sol:"Plug in x = 1: (2·1 − 1)³ = 1³ = 1. Substituting x = 1 always gives the coefficient sum."},
     {type:"num", diff:3, q:"A sequence has a₁ = 1 and aₙ₊₁ = 2aₙ + 1. What is a₅?", answer:31,
      sol:"1 → 3 → 7 → 15 → 31. (In general aₙ = 2ⁿ − 1.)"},
     {type:"num", diff:3, q:"How many diagonals does a decagon (10-sided polygon) have?", answer:35,
@@ -223,14 +223,14 @@ const MATH_TOPICS = [
 {
   id:"aime", name:"AIME Gauntlet", icon:"🐉", color:"#6b1010",
   sub:"AIME-level problems: answers are integers 0–999", diff:4,
-  lesson:"These are <b>real AIME problems</b> from past exams (© MAA, via the AoPS archive). Answers are always integers 0–999. Weapons: <b>telescoping</b>, <b>clever substitution</b>, <b>counting with structure</b>, and patience; real AIME problems are meant to take 10+ minutes each!",
+  lesson:"These are <b>real AIME problems</b> from past exams (© MAA, via the AoPS archive). Answers are always integers 0–999. Weapons: <b>telescoping</b>, <b>clever substitution</b>, <b>counting with structure</b>, and patience; real AIME problems are meant to take 10+ minutes each.",
   problems:[
     {type:"num", diff:4, q:"[1983 AIME #1] Let x, y and z all exceed 1 and let w be a positive number such that log<sub>x</sub>w = 24, log<sub>y</sub>w = 40 and log<sub>xyz</sub>w = 12. Find log<sub>z</sub>w.", answer:60,
      sol:"Flip to base w: log_w x = 1/24, log_w y = 1/40, log_w(xyz) = 1/12. So log_w z = 1/12 − 1/24 − 1/40 = (10−5−3)/120 = 1/60, giving log_z w = 60."},
     {type:"num", diff:4, q:"[1984 AIME #1] Find the value of a₂ + a₄ + a₆ + ⋯ + a₉₈ if a₁, a₂, a₃, … is an arithmetic progression with common difference 1, and a₁ + a₂ + ⋯ + a₉₈ = 137.", answer:93,
      sol:"Each even term is 1 more than the odd term before it, so (even sum) − (odd sum) = 49. With (even)+(odd) = 137: even sum = (137 + 49)/2 = 93."},
     {type:"num", diff:4, q:"[1985 AIME #1] Let x₁ = 97, and for n > 1 let xₙ = n/xₙ₋₁. Calculate the product x₁x₂⋯x₈.", answer:384,
-     sol:"Pair them: x₁x₂ = 2, x₃x₄ = 4, x₅x₆ = 6, x₇x₈ = 8 (each pair collapses since xₙxₙ₋₁ = n). Product = 2·4·6·8 = 384. The 97 is a red herring!"},
+     sol:"Pair them: x₁x₂ = 2, x₃x₄ = 4, x₅x₆ = 6, x₇x₈ = 8 (each pair collapses since xₙxₙ₋₁ = n). Product = 2·4·6·8 = 384. The 97 is a red herring."},
     {type:"num", diff:4, q:"[1986 AIME #1] What is the sum of the solutions to the equation x = |2x − |60 − 2x||?", answer:92,
      sol:"Case 60−2x ≥ 0: equation is x = |4x−60|, giving x = 12 or x = 20 (both ≤ 30 ✓). Case 60−2x < 0: x = |60| = 60?? Careful: |2x−(2x−60)| = 60, so x = 60 ✓. Sum = 12 + 20 + 60 = 92."},
     {type:"num", diff:4, q:"[1987 AIME #1] An ordered pair (m, n) of non-negative integers is called \"simple\" if the addition m + n in base 10 requires no carrying. Find the number of simple ordered pairs (m, n) that sum to 1492.", answer:300,

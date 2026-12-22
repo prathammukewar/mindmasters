@@ -4,7 +4,8 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
 const ROOT = path.resolve(__dirname, '..'), OUT = path.resolve(process.argv[2] || 'pages');
 const APP = 'file://' + path.join(ROOT, 'MindMasters_Academy.html');
 fs.mkdirSync(OUT + '/about/img', { recursive: true }); fs.mkdirSync(OUT + '/docs', { recursive: true });
-const seed = () => {   // a made-up student, two months in
+const seed = () => {   // a made-up student, two months in; no pop-ups over the pictures
+  window.showChestAnim = window.toast = window.confetti = window.floatUp = () => {};
   Object.assign(S, { streak: 23, maxStreak: 23, lastActive: todayStr(), xp: 4180, coins: 612, freezes: 1, todayDate: todayStr(), todayCount: 6, mathElo: 1043, mathEloGames: 64, mathEloPeak: 1061,
     chessElo: 887, chessEloGames: 36, chessEloPeak: 902, correctTotal: 412, answeredTotal: 560, tourDone: 1, onboarded: 1 });
   S.season = Object.assign(S.season || {}, { xp: 980 });
@@ -19,8 +20,8 @@ const seed = () => {   // a made-up student, two months in
   const open = async (width, height) => {
     const p = await (await b.newContext({ viewport: { width, height }, deviceScaleFactor: 2 })).newPage();
     await p.goto(APP); await p.fill('#nameInput', 'Maya'); await p.click('#startBtn'); await p.waitForTimeout(500);
-    await p.evaluate(seed); await p.waitForTimeout(300); await p.evaluate(() => { Q = null; showHome(); }); await p.waitForTimeout(4500);
-    await p.evaluate(() => document.querySelectorAll('.toast,.confetti,.floatxp').forEach(n => n.remove()));
+    await p.evaluate(seed); await p.waitForTimeout(300); await p.waitForTimeout(1500);
+    await p.evaluate(() => { document.querySelectorAll('.toast,.confetti,.floatxp,.chestov').forEach(n => n.remove()); S.coins = 612; Q = null; showHome(); }); await p.waitForTimeout(500);
     return p;
   };
   let p = await open(1000, 1000); await p.screenshot({ path: OUT + '/about/img/home.png' });
