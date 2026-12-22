@@ -2733,7 +2733,12 @@ function parseClassCode(str) {
   if (!name) return null;
   return { name, xp: num(p[1]), m: num(p[2]), c: num(p[3]), mg: num(p[4]), cg: num(p[5]), st: num(p[6]), bd: num(p[7]), ct: num(p[8]), ts: String(p[9]).slice(0, 10) };
 }
-function lbKeyOf(name) { return String(name).toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) || "player"; }
+/* who a leaderboard entry or a result belongs to. Names outside A to Z (José, अनन्या) carry a hash,
+   or every one of them would share the key "_" and overwrite the others */
+function lbKeyOf(name) {
+  const s = String(name).normalize("NFC").trim().toLowerCase(), k = s.replace(/[^a-z0-9]+/g, "_");
+  return /[^\x00-\x7f]/.test(s) ? k.slice(0, 19) + "_" + lbHash(s) : k.slice(0, 24) || "player";
+}
 function lbMind(e) { return (e.mg >= 5 && e.cg >= 5) ? Math.round((e.m + e.c) / 2) : null; }
 
 /* ---- Class Cloud: optional live sync through a Firebase Realtime Database ---- */

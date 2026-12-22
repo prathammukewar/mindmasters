@@ -16,6 +16,10 @@ jobs:
           node-version: 22
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
+      - name: Roboto for the screenshots, as on most phones
+        run: |
+          sudo apt-get install -y -qq fonts-roboto && mkdir -p ~/.config/fontconfig
+          echo '<?xml version="1.0"?><fontconfig><alias binding="strong"><family>system-ui</family><prefer><family>Roboto</family></prefer></alias><alias binding="strong"><family>sans-serif</family><prefer><family>Roboto</family></prefer></alias></fontconfig>' > ~/.config/fontconfig/fonts.conf
       - name: The committed build matches the source
         run: python3 assemble.py && git diff --exit-code --stat
       - name: Suites

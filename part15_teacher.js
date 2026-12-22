@@ -261,8 +261,8 @@ function showBuilder(cid) {
       '<div class="card" style="padding:14px 18px">' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">' +
         '<b style="flex:1">' + esc(src.name) + ' <span style="color:var(--muted);font-weight:500">' + pool.length + ' problems</span></b>' +
-        '<input class="lbinput" id="minR" placeholder="Min rating" value="' + esc(BLD.minR) + '" style="width:105px;margin:0">' +
-        '<input class="lbinput" id="maxR" placeholder="Max rating" value="' + esc(BLD.maxR) + '" style="width:105px;margin:0">' +
+        '<input class="lbinput" id="minR" placeholder="Min rating" value="' + esc(BLD.minR) + '" style="width:122px;margin:0">' +
+        '<input class="lbinput" id="maxR" placeholder="Max rating" value="' + esc(BLD.maxR) + '" style="width:122px;margin:0">' +
         '<button class="btn ghost small" id="applyR">Filter</button>' +
         '<button class="btn small" id="autoPick">Auto-pick 10</button>' +
       '</div>' +
@@ -485,7 +485,7 @@ function showAssignment(cid, aid) {
       let n = 0;
       cls.subs = cls.subs || {}; cls.subs[aid] = cls.subs[aid] || {};
       for (const [k, v] of Object.entries(data)) {
-        if (v && v.name && Number.isInteger(v.score)) { cls.subs[aid][k] = { name: String(v.name).slice(0, 20), score: v.score, total: v.total, mask: String(v.mask || ""), ts: String(v.ts || "") }; n++; }
+        if (v && v.name && Number.isInteger(v.score)) { cls.subs[aid][k] = { name: String(v.name).slice(0, 20), score: v.score, total: +v.total || 0, mask: String(v.mask || "").slice(0, 40), ts: String(v.ts || "").slice(0, 10) }; n++; }
       }
       saveTS();
       toast("✓", n + (n === 1 ? " submission loaded." : " submissions loaded."));

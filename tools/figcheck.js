@@ -3,8 +3,8 @@
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const bank = f => new Function(fs.readFileSync(f, 'utf8') + ';return { b: AOPS_BANK, g: typeof AOPS_GLYPHS === "undefined" ? [] : AOPS_GLYPHS };')();
 (async () => {
-  const a = bank(process.argv[2]), z = bank(path.resolve(__dirname, '..', 'part14_aops.js')), pairs = [];
-  for (const k of Object.keys(a.b)) a.b[k].forEach((q, i) => (q.figs || []).forEach((f, j) => { if (f.startsWith('<svg')) pairs.push([k + '#' + i + '/' + j, f, z.b[k][i].figs[j].replace(/ d='@(\d+)'/g, (m, n) => " d='" + z.g[+n] + "'")]); }));
+  const a = bank(process.argv[2]), z = bank(path.resolve(__dirname, '..', 'part14_aops.js')), pairs = []; let all = 0, same = 0;
+  for (const k of Object.keys(a.b)) a.b[k].forEach((q, i) => (q.figs || []).forEach((f, j) => { all++; if (/^\s*<svg/.test(f)) pairs.push([k + '#' + i + '/' + j, f.trim(), z.b[k][i].figs[j].trim().replace(/ d='@(\d+)'/g, (m, n) => " d='" + z.g[+n] + "'")]); }));
   const b = await chromium.launch(process.env.MM_CHROMIUM ? { executablePath: process.env.MM_CHROMIUM } : {}); const p = await b.newPage(); await p.setContent('<body></body>');
   const out = [];
   for (let i = 0; i < pairs.length; i += 40) out.push(...await p.evaluate(async list => {
@@ -14,7 +14,7 @@ const bank = f => new Function(fs.readFileSync(f, 'utf8') + ';return { b: AOPS_B
     return r;
   }, pairs.slice(i, i + 40)));
   const bad = out.filter(([, big, ink]) => big < 0 || big > Math.max(6, ink * .01)).sort((x, y) => y[1] - x[1]);
-  console.log(out.length + ' diagrams compared, ' + bad.length + ' differ; largest difference elsewhere ' + Math.max(...out.filter(o => !bad.includes(o)).map(o => o[1])) + ' pixels');
+  console.log(out.length + ' drawn diagrams compared (' + (all - out.length) + ' of ' + all + ' figures are photos), ' + bad.length + ' differ; largest difference elsewhere ' + Math.max(...out.filter(o => !bad.includes(o)).map(o => o[1])) + ' pixels');
   bad.slice(0, 30).forEach(x => console.log(x.join('  ')));
-  await b.close(); process.exitCode = bad.length ? 1 : 0;
+  await b.close(); process.exitCode = bad.length || out.length < 500 ? 1 : 0;
 })();

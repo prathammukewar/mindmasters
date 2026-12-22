@@ -231,7 +231,7 @@ p.earlynote{font-size:12.5px;margin-top:14px;}
 .qcount{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;}
 .combo{font-size:12.5px;font-weight:700;color:var(--orange);white-space:nowrap;}
 .question-card{min-height:120px;}
-.qtext{font-size:17.5px;line-height:1.55;font-weight:600;}
+.qtext{font-size:17.5px;line-height:1.55;font-weight:500;}
 .qtext .frac{white-space:nowrap;}
 .choices{display:grid;gap:10px;margin-top:18px;}
 @media(min-width:560px){.choices.four{grid-template-columns:1fr 1fr;}}
@@ -253,7 +253,7 @@ p.earlynote{font-size:12.5px;margin-top:14px;}
   border:2px solid var(--line);background:var(--card2);color:var(--ink);outline:none;min-width:0;
 }
 .numinput:focus{border-color:var(--purple);}
-.feedback{margin-top:14px;border-radius:13px;padding:13px 16px;font-size:14px;line-height:1.55;display:none;}
+.feedback{scroll-margin:80px 0 150px;margin-top:14px;border-radius:13px;padding:13px 16px;font-size:14px;line-height:1.55;display:none;}
 .feedback.show{display:block;animation:fadeUp .3s;}
 .feedback.good{background:#0d3321;border:1px solid #14532d;}
 .feedback.bad{background:#3b1215;border:1px solid #7f1d1d;}
@@ -498,7 +498,8 @@ p.earlynote{font-size:12.5px;margin-top:14px;}
   #bottomnav button{flex:1;min-width:0;padding:8px 0 7px;}
   .statchips{flex-wrap:nowrap;gap:6px;}
   .statchips .chip{font-size:12px;padding:4px 9px;}
-  .statchips .chip.xp,.lvtitle,#topbar .brand span:last-child{display:none;}
+  .todaystreak{gap:10px;}
+  .statchips .chip.xp,.lvtitle,.fzp,#topbar .brand span:last-child{display:none;}
   .lbinput,.codebox{font-size:16px;}
 }
 .choices.five{grid-template-columns:repeat(5,1fr);}
@@ -1955,8 +1956,8 @@ function showBuilder(cid) {
       '<div class="card" style="padding:14px 18px">' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">' +
         '<b style="flex:1">' + esc(src.name) + ' <span style="color:var(--muted);font-weight:500">' + pool.length + ' problems</span></b>' +
-        '<input class="lbinput" id="minR" placeholder="Min rating" value="' + esc(BLD.minR) + '" style="width:105px;margin:0">' +
-        '<input class="lbinput" id="maxR" placeholder="Max rating" value="' + esc(BLD.maxR) + '" style="width:105px;margin:0">' +
+        '<input class="lbinput" id="minR" placeholder="Min rating" value="' + esc(BLD.minR) + '" style="width:122px;margin:0">' +
+        '<input class="lbinput" id="maxR" placeholder="Max rating" value="' + esc(BLD.maxR) + '" style="width:122px;margin:0">' +
         '<button class="btn ghost small" id="applyR">Filter</button>' +
         '<button class="btn small" id="autoPick">Auto-pick 10</button>' +
       '</div>' +
@@ -2179,7 +2180,7 @@ function showAssignment(cid, aid) {
       let n = 0;
       cls.subs = cls.subs || {}; cls.subs[aid] = cls.subs[aid] || {};
       for (const [k, v] of Object.entries(data)) {
-        if (v && v.name && Number.isInteger(v.score)) { cls.subs[aid][k] = { name: String(v.name).slice(0, 20), score: v.score, total: v.total, mask: String(v.mask || ""), ts: String(v.ts || "") }; n++; }
+        if (v && v.name && Number.isInteger(v.score)) { cls.subs[aid][k] = { name: String(v.name).slice(0, 20), score: v.score, total: +v.total || 0, mask: String(v.mask || "").slice(0, 40), ts: String(v.ts || "").slice(0, 10) }; n++; }
       }
       saveTS();
       toast("✓", n + (n === 1 ? " submission loaded." : " submissions loaded."));
@@ -2973,7 +2974,7 @@ function buildTodayCard() {
         '<span class="tdgo" style="color:var(--gold)">Repair · 200 coins, today only ›</span></div>'
     : "";
   const freezeBtn = (S.freezes || 0) < 2
-    ? ' <button class="btn ghost small" id="tdFreeze" style="padding:4px 10px;font-size:11.5px" data-tip="Buy a streak freeze for 150 coins. It protects your streak on one day you miss">Freeze · 150</button>' : "";
+    ? ' <button class="btn ghost small" id="tdFreeze" style="padding:4px 10px;font-size:11.5px" data-tip="Buy a streak freeze for 150 coins. It protects your streak on one day you miss">Freeze<span class="fzp"> · 150</span></button>' : "";
   return repair +
     '<div id="annSlot">' + annBannerHtml() + '</div>' +
     '<div class="card todaycard">' +
@@ -7585,7 +7586,12 @@ function parseClassCode(str) {
   if (!name) return null;
   return { name, xp: num(p[1]), m: num(p[2]), c: num(p[3]), mg: num(p[4]), cg: num(p[5]), st: num(p[6]), bd: num(p[7]), ct: num(p[8]), ts: String(p[9]).slice(0, 10) };
 }
-function lbKeyOf(name) { return String(name).toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 24) || "player"; }
+/* who a leaderboard entry or a result belongs to. Names outside A to Z (José, अनन्या) carry a hash,
+   or every one of them would share the key "_" and overwrite the others */
+function lbKeyOf(name) {
+  const s = String(name).normalize("NFC").trim().toLowerCase(), k = s.replace(/[^a-z0-9]+/g, "_");
+  return /[^\x00-\x7f]/.test(s) ? k.slice(0, 19) + "_" + lbHash(s) : k.slice(0, 24) || "player";
+}
 function lbMind(e) { return (e.mg >= 5 && e.cg >= 5) ? Math.round((e.m + e.c) / 2) : null; }
 
 /* ---- Class Cloud: optional live sync through a Firebase Realtime Database ---- */

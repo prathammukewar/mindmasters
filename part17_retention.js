@@ -127,7 +127,7 @@ function buildTodayCard() {
         '<span class="tdgo" style="color:var(--gold)">Repair · 200 coins, today only ›</span></div>'
     : "";
   const freezeBtn = (S.freezes || 0) < 2
-    ? ' <button class="btn ghost small" id="tdFreeze" style="padding:4px 10px;font-size:11.5px" data-tip="Buy a streak freeze for 150 coins. It protects your streak on one day you miss">Freeze · 150</button>' : "";
+    ? ' <button class="btn ghost small" id="tdFreeze" style="padding:4px 10px;font-size:11.5px" data-tip="Buy a streak freeze for 150 coins. It protects your streak on one day you miss">Freeze<span class="fzp"> · 150</span></button>' : "";
   return repair +
     '<div id="annSlot">' + annBannerHtml() + '</div>' +
     '<div class="card todaycard">' +
